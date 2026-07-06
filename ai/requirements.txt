@@ -1,0 +1,17 @@
+# Core API
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pydantic-settings>=2.2
+
+# Image processing
+pillow>=10.3
+numpy>=1.26
+
+# Phase 1+: uncomment when training/inference lands.
+# TFLite has no Python 3.14 wheels yet — pin the AI service to Python 3.11
+# (the Dockerfile already does) before enabling these.
+# opencv-python-headless>=4.9
+# scikit-image>=0.23
+# tflite-runtime>=2.16
+# anthropic>=0.25

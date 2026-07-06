@@ -1,0 +1,31 @@
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+web/.env
+web/.env.local
+web/next-env.d.ts
+
+# Python / FastAPI
+ai/__pycache__/
+ai/**/__pycache__/
+ai/.venv/
+ai/venv/
+ai/*.pyc
+ai/.pytest_cache/
+ai/models/*.tflite
+
+# Env
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Docker volumes data (if bind-mounted locally)
+infra/data/
