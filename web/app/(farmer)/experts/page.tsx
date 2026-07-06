@@ -1,5 +1,49 @@
-import { ComingSoon } from "@/components/farmer/coming-soon";
+"use client";
+
+import { Phone, Star } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { experts, formatVND } from "@/lib/mock-data";
 
 export default function ExpertsPage() {
-  return <ComingSoon title="Đặt lịch chuyên gia" phase="Phase 3" />;
+  return (
+    <div className="mx-auto max-w-md space-y-4 px-4 pt-6">
+      <h1 className="text-2xl font-bold text-primary">Hỏi chuyên gia</h1>
+      <p className="text-sm text-muted-foreground">
+        Ca bệnh phức tạp? Gọi video trực tiếp với kỹ sư nông nghiệp.
+      </p>
+      <ul className="space-y-3">
+        {experts.map((expert) => (
+          <li
+            key={expert.id}
+            className="rounded-2xl border border-border bg-card p-4 shadow-sm"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-bold">{expert.name}</p>
+                <p className="text-sm text-muted-foreground">
+                  {expert.specialty} · {expert.region}
+                </p>
+              </div>
+              <span className="flex items-center gap-1 text-sm font-bold text-accent">
+                <Star className="size-4 fill-current" /> {expert.rating}
+              </span>
+            </div>
+            <div className="mt-3 flex items-center justify-between">
+              <span className="font-bold text-primary">
+                {formatVND(expert.pricePerCall)}/cuộc gọi
+              </span>
+              <Button
+                size="lg"
+                className="h-12 rounded-xl"
+                onClick={() => alert("Đặt lịch chuyên gia sẽ mở ở giai đoạn sau!")}
+              >
+                <Phone className="mr-2 !size-4" /> Đặt lịch
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }

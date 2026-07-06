@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+
+import { PwaRegister } from "@/components/pwa-register";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -17,6 +19,22 @@ export const metadata: Metadata = {
   title: "AgriViet AI — Kỹ sư nông nghiệp bỏ túi",
   description:
     "Chẩn đoán bệnh cây trồng và phân tích đất bằng AI cho nông dân Việt Nam.",
+  appleWebApp: {
+    capable: true,
+    title: "AgriViet",
+    statusBarStyle: "default",
+  },
+  icons: {
+    apple: "/icons/apple-touch-icon.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1b5e3f",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -30,6 +48,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
       >
         {children}
+        <PwaRegister />
       </body>
     </html>
   );

@@ -1,5 +1,20 @@
-import { AdminComingSoon } from "@/components/admin/coming-soon";
+import { DataTable } from "@/components/admin/data-table";
+import { experts, formatVND } from "@/lib/mock-data";
 
 export default function AdminExpertsPage() {
-  return <AdminComingSoon title="Quản lý chuyên gia" phase="Phase 3" />;
+  return (
+    <div className="space-y-4">
+      <h1 className="text-xl font-bold">Chuyên gia</h1>
+      <DataTable
+        headers={["Họ tên", "Chuyên môn", "Khu vực", "Phí/cuộc gọi", "Đánh giá"]}
+        rows={experts.map((e) => [
+          e.name,
+          e.specialty,
+          e.region,
+          formatVND(e.pricePerCall),
+          `⭐ ${e.rating}`,
+        ])}
+      />
+    </div>
+  );
 }

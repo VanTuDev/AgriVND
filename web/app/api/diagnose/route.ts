@@ -1,0 +1,34 @@
+import { NextRequest, NextResponse } from "next/server";
+
+import { fallbackDiagnoses, type CropType } from "@/lib/mock-data";
+
+const AI_SERVICE_URL = process.env.AI_SERVICE_URL ?? "http://localhost:8000";
+
+// Proxy sang AI service; nếu service không chạy thì trả mock JSON để app
+// vẫn demo được trọn flow (giai đoạn chưa nối hạ tầng).
+export async function POST(request: NextRequest) {
+  const formData = await request.formData();
+  const cropType = (formData.get("crop_type") as CropType) ?? "RICE";
+
+  try {
+    const res = await fetch(`${AI_SERVICE_URL}/api/v1/diagnose`, {
+      method: "POST",
+      body: formData,
+      signal: AbortSignal.timeout(15_000),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      return NextResponse.json(
+        { error: data.detail ?? "Ảnh không hợp lệ." },
+        { status: res.status }
+      );
+    }
+    return NextResponse.json(data);
+  } catch {
+    return NextResponse.json({
+      ...fallbackDiagnoses[cropType],
+      used_llm_fallback: false,
+      offline_mock: true,
+    });
+  }
+}

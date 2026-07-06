@@ -1,5 +1,20 @@
-import { AdminComingSoon } from "@/components/admin/coming-soon";
+import { DataTable } from "@/components/admin/data-table";
+import { mockUsers } from "@/lib/mock-data";
 
 export default function AdminUsersPage() {
-  return <AdminComingSoon title="Quản lý người dùng" phase="Phase 1 (MVP)" />;
+  return (
+    <div className="space-y-4">
+      <h1 className="text-xl font-bold">Người dùng</h1>
+      <DataTable
+        headers={["Số điện thoại", "Họ tên", "Tỉnh/thành", "Điểm", "Lượt quét"]}
+        rows={mockUsers.map((u) => [
+          u.phone,
+          u.name,
+          u.province,
+          u.points,
+          u.scans,
+        ])}
+      />
+    </div>
+  );
 }

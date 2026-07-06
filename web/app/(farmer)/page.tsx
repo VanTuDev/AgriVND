@@ -1,36 +1,61 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import {
+  Camera,
+  FlaskConical,
+  Gift,
+  Phone,
+  ShoppingCart,
+  Sprout,
+} from "lucide-react";
+
+const quickLinks = [
+  { href: "/rewards", label: "Đổi quà", icon: Gift },
+  { href: "/shop", label: "Mua vật tư", icon: ShoppingCart },
+  { href: "/experts", label: "Hỏi chuyên gia", icon: Phone },
+];
 
 export default function FarmerHomePage() {
   return (
-    <div className="flex flex-col items-center gap-8 px-6 pt-16 text-center">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold text-primary">AgriViet AI</h1>
+    <div className="mx-auto flex max-w-md flex-col gap-6 px-5 pt-10">
+      <div className="space-y-1 text-center">
+        <p className="flex items-center justify-center gap-2 text-3xl font-bold text-primary">
+          <Sprout className="size-8" /> AgriViet AI
+        </p>
         <p className="text-muted-foreground">
-          Kỹ sư nông nghiệp bỏ túi — chụp ảnh, biết bệnh, trị đúng.
+          Chụp ảnh — Biết bệnh — Trị đúng
         </p>
       </div>
 
       <Link
         href="/scan"
-        className={cn(
-          buttonVariants({ size: "lg" }),
-          "h-20 w-full max-w-xs rounded-2xl text-2xl font-bold shadow-lg"
-        )}
+        className="flex h-24 items-center justify-center gap-3 rounded-3xl bg-primary text-2xl font-bold text-primary-foreground shadow-lg transition-transform active:scale-[0.98]"
       >
-        QUÉT NGAY
+        <Camera className="size-8" /> QUÉT LÁ NGAY
       </Link>
 
       <Link
         href="/soil"
-        className={cn(
-          buttonVariants({ variant: "outline", size: "lg" }),
-          "h-16 w-full max-w-xs rounded-2xl text-xl font-semibold border-accent text-accent-foreground"
-        )}
+        className="flex h-16 items-center justify-center gap-3 rounded-2xl border-2 border-accent bg-card text-xl font-semibold text-accent shadow-sm transition-transform active:scale-[0.98]"
       >
-        Kiểm tra đất
+        <FlaskConical className="size-6" /> Kiểm tra đất
       </Link>
+
+      <div className="grid grid-cols-3 gap-3">
+        {quickLinks.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-4 text-center shadow-sm active:bg-secondary"
+          >
+            <Icon className="size-7 text-primary" />
+            <span className="text-sm font-semibold leading-tight">{label}</span>
+          </Link>
+        ))}
+      </div>
+
+      <p className="text-center text-sm text-muted-foreground">
+        Quét miễn phí, không giới hạn. Mỗi lần quét được cộng 10 điểm đổi quà.
+      </p>
     </div>
   );
 }
