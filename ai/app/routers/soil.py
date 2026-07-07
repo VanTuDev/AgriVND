@@ -6,6 +6,8 @@ from app.services.spam_filter import check_image
 
 router = APIRouter(tags=["soil"])
 
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+
 
 @router.post("/api/v1/soil/analyze", response_model=SoilAnalyzeResponse)
 async def analyze_soil(
@@ -13,6 +15,8 @@ async def analyze_soil(
     kit_id: str = Form(...),
 ) -> SoilAnalyzeResponse:
     image_bytes = await image.read()
+    if len(image_bytes) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Ảnh vượt quá 10MB.")
 
     quality = check_image(image_bytes)
     if not quality.is_valid:

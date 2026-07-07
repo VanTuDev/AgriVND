@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/farmer/page-header";
 import { PhotoCapture } from "@/components/farmer/photo-capture";
 import { StepIndicator } from "@/components/farmer/step-indicator";
 import { Button } from "@/components/ui/button";
-import { addPoints, addToHistory, makeThumbnail } from "@/lib/history";
+import { addPoints, addToHistory, makeId, makeThumbnail } from "@/lib/history";
 import type { CropType, DiagnosisResult } from "@/lib/mock-data";
 
 type Step = "crop" | "photo" | "analyzing" | "result" | "error";
@@ -50,7 +50,7 @@ export default function ScanPage() {
       setResult(data);
       setOfflineMock(Boolean(data.offline_mock));
       addToHistory({
-        id: crypto.randomUUID(),
+        id: makeId(),
         scannedAt: new Date().toISOString(),
         crop,
         diseaseName: data.disease_name,

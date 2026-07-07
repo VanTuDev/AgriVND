@@ -16,6 +16,18 @@ export interface ScanRecord {
 const HISTORY_KEY = "agriviet_history";
 const POINTS_KEY = "agriviet_points";
 
+/**
+ * Sinh ID duy nhất. Không dùng thẳng crypto.randomUUID vì nó chỉ tồn tại
+ * trên secure context (HTTPS/localhost) — điện thoại truy cập qua
+ * http://192.168.x.x sẽ crash.
+ */
+export function makeId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export function getHistory(): ScanRecord[] {
   if (typeof window === "undefined") return [];
   try {

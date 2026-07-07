@@ -7,8 +7,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // qua PgBouncer (runtime)
+  directUrl = env("DIRECT_URL") // kết nối thẳng (migrate/studio)
 }
 
 // ---------- Enums ----------

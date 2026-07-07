@@ -8,6 +8,10 @@ pydantic-settings>=2.2
 pillow>=10.3
 numpy>=1.26
 
+# Tests (python -m pytest tests -q)
+pytest>=8.0
+httpx>=0.27
+
 # Phase 1+: uncomment when training/inference lands.
 # TFLite has no Python 3.14 wheels yet — pin the AI service to Python 3.11
 # (the Dockerfile already does) before enabling these.
