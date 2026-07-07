@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
-from app.core.config import settings
 from app.models.schemas import HealthResponse
 from app.services.inference import TFLITE_LOADED
+from app.services.llm_vision import llm_enabled
 
 router = APIRouter(tags=["health"])
 
@@ -13,5 +13,5 @@ async def health() -> HealthResponse:
         status="ok",
         version="0.1.0",
         tflite_loaded=TFLITE_LOADED,
-        llm_fallback_enabled=bool(settings.anthropic_api_key),
+        llm_fallback_enabled=llm_enabled(),
     )

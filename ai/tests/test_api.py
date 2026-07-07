@@ -3,12 +3,22 @@
 import io
 
 import numpy as np
+import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
 from app.main import app
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _disable_llm(monkeypatch):
+    """Tắt Gemini trong test để chẩn đoán trả kết quả mock tất định
+    (không phụ thuộc mạng/quota). Đường LLM được test riêng thủ công."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "gemini_api_key", "")
 
 
 def _image_bytes(brightness: int = 128, noisy: bool = True, size: int = 128) -> bytes:
