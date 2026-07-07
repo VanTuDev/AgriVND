@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Volume2, Square } from "lucide-react";
+import { SpeakerHigh, Stop } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
 
@@ -41,11 +41,11 @@ export function TtsButton({ text }: { text: string }) {
     >
       {speaking ? (
         <>
-          <Square className="mr-2 !size-5" /> Dừng đọc
+          <Stop weight="fill" className="mr-2 !size-5" /> Dừng đọc
         </>
       ) : (
         <>
-          <Volume2 className="mr-2 !size-5" /> Nghe kết quả
+          <SpeakerHigh weight="fill" className="mr-2 !size-5" /> Nghe kết quả
         </>
       )}
     </Button>

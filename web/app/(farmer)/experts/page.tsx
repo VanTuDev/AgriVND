@@ -1,6 +1,6 @@
 "use client";
 
-import { Phone, Star } from "lucide-react";
+import { Phone, Star, UserCircle } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
 import { experts, formatVND } from "@/lib/mock-data";
@@ -18,15 +18,19 @@ export default function ExpertsPage() {
             key={expert.id}
             className="rounded-2xl border border-border bg-card p-4 shadow-sm"
           >
-            <div className="flex items-start justify-between gap-2">
-              <div>
+            <div className="flex items-start gap-3">
+              <UserCircle
+                weight="duotone"
+                className="size-12 shrink-0 text-primary"
+              />
+              <div className="min-w-0 flex-1">
                 <p className="font-bold">{expert.name}</p>
                 <p className="text-sm text-muted-foreground">
                   {expert.specialty} · {expert.region}
                 </p>
               </div>
               <span className="flex items-center gap-1 text-sm font-bold text-accent">
-                <Star className="size-4 fill-current" /> {expert.rating}
+                <Star weight="fill" className="size-4" /> {expert.rating}
               </span>
             </div>
             <div className="mt-3 flex items-center justify-between">
@@ -36,9 +40,11 @@ export default function ExpertsPage() {
               <Button
                 size="lg"
                 className="h-12 rounded-xl"
-                onClick={() => alert("Đặt lịch chuyên gia sẽ mở ở giai đoạn sau!")}
+                onClick={() =>
+                  alert("Đặt lịch chuyên gia sẽ mở ở giai đoạn sau!")
+                }
               >
-                <Phone className="mr-2 !size-4" /> Đặt lịch
+                <Phone weight="fill" className="mr-2 !size-4" /> Đặt lịch
               </Button>
             </div>
           </li>

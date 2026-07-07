@@ -5,7 +5,9 @@ import { useState } from "react";
 import { Analyzing } from "@/components/farmer/analyzing";
 import { CropPicker } from "@/components/farmer/crop-picker";
 import { DiagnosisResultView } from "@/components/farmer/diagnosis-result";
+import { PageHeader } from "@/components/farmer/page-header";
 import { PhotoCapture } from "@/components/farmer/photo-capture";
+import { StepIndicator } from "@/components/farmer/step-indicator";
 import { Button } from "@/components/ui/button";
 import { addPoints, addToHistory, makeThumbnail } from "@/lib/history";
 import type { CropType, DiagnosisResult } from "@/lib/mock-data";
@@ -13,6 +15,7 @@ import type { CropType, DiagnosisResult } from "@/lib/mock-data";
 type Step = "crop" | "photo" | "analyzing" | "result" | "error";
 
 const POINTS_PER_SCAN = 10;
+const STEP_LABELS = ["Chọn loại cây", "Chụp ảnh lá"];
 
 export default function ScanPage() {
   const [step, setStep] = useState<Step>("crop");
@@ -71,33 +74,46 @@ export default function ScanPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 pt-6">
+    <div className="mx-auto max-w-md px-4 pt-4">
       {step === "crop" && (
-        <CropPicker
-          onSelect={(selected) => {
-            setCrop(selected);
-            setStep("photo");
-          }}
-        />
+        <>
+          <PageHeader title="Cây của bác là cây gì?" />
+          <StepIndicator current={1} total={2} labels={STEP_LABELS} />
+          <CropPicker
+            onSelect={(selected) => {
+              setCrop(selected);
+              setStep("photo");
+            }}
+          />
+        </>
       )}
 
       {step === "photo" && (
-        <PhotoCapture
-          title="Chụp rõ chiếc lá bị bệnh"
-          hint="Đưa lá vào giữa khung hình, chụp nơi đủ sáng, cách lá khoảng 1 gang tay."
-          onConfirm={analyze}
-        />
+        <>
+          <PageHeader
+            title="Chụp rõ chiếc lá bị bệnh"
+            onBack={() => setStep("crop")}
+          />
+          <StepIndicator current={2} total={2} labels={STEP_LABELS} />
+          <PhotoCapture
+            hint="Đưa lá vào giữa khung hình, chụp nơi đủ sáng, cách lá khoảng 1 gang tay."
+            onConfirm={analyze}
+          />
+        </>
       )}
 
       {step === "analyzing" && <Analyzing message="Đang phân tích ảnh lá…" />}
 
       {step === "result" && result && (
-        <DiagnosisResultView
-          result={result}
-          thumbnail={thumbnail}
-          offlineMock={offlineMock}
-          onRescan={reset}
-        />
+        <>
+          <PageHeader title="Kết quả chẩn đoán" onBack={reset} />
+          <DiagnosisResultView
+            result={result}
+            thumbnail={thumbnail}
+            offlineMock={offlineMock}
+            onRescan={reset}
+          />
+        </>
       )}
 
       {step === "error" && (

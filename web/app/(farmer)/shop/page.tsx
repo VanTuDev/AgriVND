@@ -1,7 +1,8 @@
 "use client";
 
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "@phosphor-icons/react";
 
+import { ItemIcon } from "@/components/item-icon";
 import { Button } from "@/components/ui/button";
 import { formatVND, products } from "@/lib/mock-data";
 
@@ -18,10 +19,8 @@ export default function ShopPage() {
             key={product.id}
             className="flex flex-col rounded-2xl border border-border bg-card p-4 shadow-sm"
           >
-            <span className="text-4xl" aria-hidden>
-              {product.emoji}
-            </span>
-            <p className="mt-2 flex-1 text-sm font-bold leading-snug">
+            <ItemIcon name={product.icon} />
+            <p className="mt-3 flex-1 text-sm font-bold leading-snug">
               {product.name}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">{product.unit}</p>
@@ -31,9 +30,11 @@ export default function ShopPage() {
             <Button
               size="sm"
               className="mt-2 h-10 w-full rounded-xl"
-              onClick={() => alert("Giỏ hàng & thanh toán VNPAY sẽ mở ở giai đoạn sau!")}
+              onClick={() =>
+                alert("Giỏ hàng & thanh toán VNPAY sẽ mở ở giai đoạn sau!")
+              }
             >
-              <ShoppingCart className="mr-1 !size-4" /> Mua
+              <ShoppingCart weight="fill" className="mr-1 !size-4" /> Mua
             </Button>
           </li>
         ))}

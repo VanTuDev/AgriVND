@@ -12,6 +12,8 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
+    # Cho phép truy cập từ điện thoại trong mạng LAN (http://192.168.x.x:3000)
+    allow_origin_regex=r"^http://(192\.168(\.\d{1,3}){2}|10(\.\d{1,3}){3}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}):3000$",
     allow_methods=["*"],
     allow_headers=["*"],
 )

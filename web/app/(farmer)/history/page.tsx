@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Camera, ImageOff } from "lucide-react";
+import { Camera, ImageBroken } from "@phosphor-icons/react";
 
 import { SeverityBadge } from "@/components/farmer/severity-badge";
 import { Button } from "@/components/ui/button";
@@ -25,14 +25,14 @@ export default function HistoryPage() {
   if (records.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 px-6 pt-20 text-center">
-        <ImageOff className="size-16 text-muted-foreground" />
+        <ImageBroken weight="duotone" className="size-20 text-muted-foreground" />
         <h1 className="text-2xl font-bold text-primary">Chưa có lần quét nào</h1>
         <p className="text-muted-foreground">
           Quét chiếc lá đầu tiên để bắt đầu theo dõi vườn của bác.
         </p>
         <Button asChild size="lg" className="h-14 rounded-2xl px-8 text-lg font-bold">
           <Link href="/scan">
-            <Camera className="mr-2 !size-5" /> Quét ngay
+            <Camera weight="fill" className="mr-2 !size-5" /> Quét ngay
           </Link>
         </Button>
       </div>
@@ -48,12 +48,18 @@ export default function HistoryPage() {
             key={record.id}
             className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={record.thumbnail}
-              alt=""
-              className="size-16 shrink-0 rounded-xl border border-border object-cover"
-            />
+            {record.thumbnail ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={record.thumbnail}
+                alt=""
+                className="size-16 shrink-0 rounded-xl border border-border object-cover"
+              />
+            ) : (
+              <span className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-border bg-muted">
+                <ImageBroken weight="duotone" className="size-8 text-muted-foreground" />
+              </span>
+            )}
             <div className="min-w-0 flex-1 space-y-1">
               <p className="truncate font-bold leading-tight">
                 {record.diseaseName}

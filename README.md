@@ -38,6 +38,18 @@ python -m venv .venv
 ```
 
 - Swagger docs: http://localhost:8000/docs
+
+### 3. Xem trên điện thoại (cùng WiFi)
+
+Cả 2 server đã nghe trên mọi địa chỉ (`0.0.0.0`). Mở trên điện thoại:
+`http://<IP-máy-tính>:3000` (xem IP bằng `ipconfig`, ví dụ `http://192.168.1.2:3000`).
+
+Nếu điện thoại không vào được, mở PowerShell **Run as Administrator** một lần:
+
+```powershell
+netsh advfirewall firewall add rule name="AgriViet Dev 3000" dir=in action=allow protocol=TCP localport=3000 profile=private
+netsh advfirewall firewall add rule name="AgriViet Dev 8000" dir=in action=allow protocol=TCP localport=8000 profile=private
+```
 - Endpoints: `POST /api/v1/diagnose`, `POST /api/v1/soil/analyze`,
   `POST /api/v1/filter/spam`, `GET /api/v1/health`
 

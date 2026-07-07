@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { RefreshCw, ShoppingCart, WifiOff } from "lucide-react";
+import {
+  ArrowsClockwise,
+  FirstAidKit,
+  MagnifyingGlass,
+  ShoppingCart,
+  WifiSlash,
+} from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,7 +33,7 @@ export function DiagnosisResultView({
     <div className="space-y-4">
       {offlineMock && (
         <p className="flex items-center gap-2 rounded-xl bg-accent/10 p-3 text-sm text-accent">
-          <WifiOff className="size-4 shrink-0" />
+          <WifiSlash weight="bold" className="size-5 shrink-0" />
           Kết quả minh họa (chưa kết nối máy chủ AI).
         </p>
       )}
@@ -38,13 +44,13 @@ export function DiagnosisResultView({
           <img
             src={thumbnail}
             alt="Ảnh lá đã quét"
-            className="size-20 rounded-xl border-2 border-border object-cover"
+            className="size-20 shrink-0 rounded-xl border-2 border-border object-cover"
           />
         )}
         <div className="space-y-1">
-          <h1 className="text-xl font-bold leading-tight text-destructive">
+          <h2 className="text-xl font-bold leading-tight text-destructive">
             {result.disease_name}
-          </h1>
+          </h2>
           <SeverityBadge severity={result.severity} />
         </div>
       </div>
@@ -55,7 +61,10 @@ export function DiagnosisResultView({
 
       <Card className="rounded-2xl">
         <CardHeader className="pb-2">
-          <CardTitle className="text-lg">🔍 Triệu chứng</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <MagnifyingGlass weight="bold" className="size-5 text-primary" />
+            Triệu chứng
+          </CardTitle>
         </CardHeader>
         <CardContent className="text-base leading-relaxed">
           {result.symptoms}
@@ -64,17 +73,17 @@ export function DiagnosisResultView({
 
       <Card className="rounded-2xl border-primary/40">
         <CardHeader className="pb-2">
-          <CardTitle className="text-lg text-primary">💊 Cách điều trị</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-lg text-primary">
+            <FirstAidKit weight="duotone" className="size-5" />
+            Cách điều trị
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-base leading-relaxed">
           <p>{result.treatment}</p>
           {result.recommended_products.length > 0 && (
             <ul className="space-y-2">
               {result.recommended_products.map((p) => (
-                <li
-                  key={p.name}
-                  className="rounded-xl bg-secondary p-3 text-sm"
-                >
+                <li key={p.name} className="rounded-xl bg-secondary p-3 text-sm">
                   <span className="block font-bold">{p.name}</span>
                   <span className="text-muted-foreground">
                     Liều lượng: {p.dosage}
@@ -93,7 +102,7 @@ export function DiagnosisResultView({
           className="h-14 w-full rounded-2xl text-lg font-bold"
         >
           <Link href="/shop">
-            <ShoppingCart className="mr-2 !size-5" /> Mua thuốc đặc trị
+            <ShoppingCart weight="fill" className="mr-2 !size-5" /> Mua thuốc đặc trị
           </Link>
         </Button>
         <Button
@@ -102,7 +111,7 @@ export function DiagnosisResultView({
           className="h-14 w-full rounded-2xl text-lg"
           onClick={onRescan}
         >
-          <RefreshCw className="mr-2 !size-5" /> Quét lá khác
+          <ArrowsClockwise weight="bold" className="mr-2 !size-5" /> Quét lá khác
         </Button>
       </div>
     </div>

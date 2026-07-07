@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { CheckCircle, XCircle } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -79,7 +79,7 @@ export function ReviewQueue() {
                       }))
                     }
                   >
-                    <CheckCircle2 className="mr-1 !size-4" /> Duyệt +20đ
+                    <CheckCircle weight="fill" className="mr-1 !size-4" /> Duyệt +20đ
                   </Button>
                   <Button
                     variant="destructive"
@@ -91,7 +91,7 @@ export function ReviewQueue() {
                       }))
                     }
                   >
-                    <XCircle className="mr-1 !size-4" /> Từ chối
+                    <XCircle weight="fill" className="mr-1 !size-4" /> Từ chối
                   </Button>
                 </div>
               </div>

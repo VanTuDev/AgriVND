@@ -2,15 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Camera, FlaskConical, History, Home } from "lucide-react";
+import {
+  Camera,
+  ClockCounterClockwise,
+  Flask,
+  House,
+} from "@phosphor-icons/react";
 
 import { cn } from "@/lib/utils";
 
 const tabs = [
-  { href: "/", label: "Trang chủ", icon: Home },
+  { href: "/", label: "Trang chủ", icon: House },
   { href: "/scan", label: "Quét lá", icon: Camera },
-  { href: "/soil", label: "Đất", icon: FlaskConical },
-  { href: "/history", label: "Lịch sử", icon: History },
+  { href: "/soil", label: "Đất", icon: Flask },
+  { href: "/history", label: "Lịch sử", icon: ClockCounterClockwise },
 ];
 
 export function BottomNav() {
@@ -27,11 +32,11 @@ export function BottomNav() {
               key={href}
               href={href}
               className={cn(
-                "flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-xs font-semibold",
+                "flex min-h-[60px] flex-col items-center justify-center gap-0.5 text-xs font-semibold",
                 active ? "text-primary" : "text-muted-foreground"
               )}
             >
-              <Icon className={cn("size-6", active && "fill-primary/10")} />
+              <Icon weight={active ? "fill" : "regular"} className="size-7" />
               {label}
             </Link>
           );

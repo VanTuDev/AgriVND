@@ -1,18 +1,31 @@
 // Mock data cho giai đoạn chưa nối database — mọi màn hình đọc từ đây.
 // Khi chuyển sang Prisma, thay các import này bằng query tương ứng.
+// LƯU Ý: các type/enum ở đây phải khớp enum trong prisma/schema.prisma
+// (CropType, Severity, OrderStatus…) để lúc nối SQL không phải sửa UI.
 
 export type CropType = "RICE" | "COFFEE" | "DURIAN";
 export type Severity = "LOW" | "MEDIUM" | "HIGH";
+export type OrderStatus = "PENDING" | "PAID" | "SHIPPED" | "COMPLETED" | "CANCELLED";
+
+/** Tên icon trong components/item-icon.tsx — không phải emoji. */
+export type ItemIconName =
+  | "pill"
+  | "drop"
+  | "test-tube"
+  | "package"
+  | "plant"
+  | "chart"
+  | "hat"
+  | "shirt";
 
 export const crops: {
   id: CropType;
   name: string;
-  emoji: string;
   description: string;
 }[] = [
-  { id: "RICE", name: "Lúa", emoji: "🌾", description: "Đạo ôn, bạc lá, đốm nâu…" },
-  { id: "COFFEE", name: "Cà phê", emoji: "☕", description: "Gỉ sắt, khô cành, nấm hồng…" },
-  { id: "DURIAN", name: "Sầu riêng", emoji: "🍈", description: "Thán thư, xì mủ, cháy lá…" },
+  { id: "RICE", name: "Lúa", description: "Đạo ôn, bạc lá, đốm nâu…" },
+  { id: "COFFEE", name: "Cà phê", description: "Gỉ sắt, khô cành, nấm hồng…" },
+  { id: "DURIAN", name: "Sầu riêng", description: "Thán thư, xì mủ, cháy lá…" },
 ];
 
 export interface DiagnosisResult {
@@ -78,19 +91,31 @@ export const fallbackSoil: SoilResult = {
     "Đất hơi chua — bón vôi nông nghiệp 500 kg/ha trước khi bón lót; bổ sung phân lân nung chảy để cải thiện P.",
 };
 
-export const rewards = [
-  { id: "hat", name: "Nón lá AgriViet", points: 100, emoji: "👒" },
-  { id: "shirt", name: "Áo thun AgriViet", points: 200, emoji: "👕" },
-  { id: "kit", name: "Bộ kit thử đất + Bảng màu chuẩn", points: 300, emoji: "🧪" },
+export const rewards: {
+  id: string;
+  name: string;
+  points: number;
+  icon: ItemIconName;
+}[] = [
+  { id: "hat", name: "Nón lá AgriViet", points: 100, icon: "hat" },
+  { id: "shirt", name: "Áo thun AgriViet", points: 200, icon: "shirt" },
+  { id: "kit", name: "Bộ kit thử đất + Bảng màu chuẩn", points: 300, icon: "test-tube" },
 ];
 
-export const products = [
+export const products: {
+  id: string;
+  name: string;
+  price: number;
+  unit: string;
+  icon: ItemIconName;
+  forDiseases: string[];
+}[] = [
   {
     id: "p1",
     name: "Beam 75WP — đặc trị đạo ôn",
     price: 145000,
     unit: "gói 100g",
-    emoji: "💊",
+    icon: "pill",
     forDiseases: ["Đạo ôn lá (Rice Blast)"],
   },
   {
@@ -98,7 +123,7 @@ export const products = [
     name: "Norshield 86.2WG — gốc đồng",
     price: 230000,
     unit: "gói 1kg",
-    emoji: "🧴",
+    icon: "drop",
     forDiseases: ["Gỉ sắt cà phê (Coffee Leaf Rust)"],
   },
   {
@@ -106,7 +131,7 @@ export const products = [
     name: "Amistar 250SC — trị thán thư",
     price: 320000,
     unit: "chai 250ml",
-    emoji: "🧪",
+    icon: "test-tube",
     forDiseases: ["Thán thư sầu riêng (Anthracnose)"],
   },
   {
@@ -114,7 +139,7 @@ export const products = [
     name: "Vôi nông nghiệp cải tạo đất",
     price: 60000,
     unit: "bao 25kg",
-    emoji: "🪨",
+    icon: "package",
     forDiseases: [],
   },
   {
@@ -122,7 +147,7 @@ export const products = [
     name: "Phân lân nung chảy Văn Điển",
     price: 185000,
     unit: "bao 50kg",
-    emoji: "🌱",
+    icon: "plant",
     forDiseases: [],
   },
   {
@@ -130,7 +155,7 @@ export const products = [
     name: "Phân NPK 16-16-8 cân đối",
     price: 420000,
     unit: "bao 50kg",
-    emoji: "💚",
+    icon: "chart",
     forDiseases: [],
   },
 ];

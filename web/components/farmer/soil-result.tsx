@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw, WifiOff } from "lucide-react";
+import { ArrowsClockwise, Lightbulb, Plant, WifiSlash } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -59,7 +59,7 @@ export function SoilResultView({
     <div className="space-y-4">
       {offlineMock && (
         <p className="flex items-center gap-2 rounded-xl bg-accent/10 p-3 text-sm text-accent">
-          <WifiOff className="size-4 shrink-0" />
+          <WifiSlash weight="bold" className="size-5 shrink-0" />
           Kết quả minh họa (chưa kết nối máy chủ AI).
         </p>
       )}
@@ -80,7 +80,10 @@ export function SoilResultView({
 
       <Card className="rounded-2xl">
         <CardHeader className="pb-2">
-          <CardTitle className="text-lg">🌱 Dinh dưỡng (NPK)</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Plant weight="duotone" className="size-5 text-primary" />
+            Dinh dưỡng (NPK)
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <NutrientRow name="Đạm (N)" value={result.nitrogen} max={100} />
@@ -91,8 +94,9 @@ export function SoilResultView({
 
       <Card className="rounded-2xl border-primary/40">
         <CardHeader className="pb-2">
-          <CardTitle className="text-lg text-primary">
-            💡 Đề xuất cải tạo
+          <CardTitle className="flex items-center gap-2 text-lg text-primary">
+            <Lightbulb weight="duotone" className="size-5" />
+            Đề xuất cải tạo
           </CardTitle>
         </CardHeader>
         <CardContent className="text-base leading-relaxed">
@@ -108,7 +112,7 @@ export function SoilResultView({
         className="h-14 w-full rounded-2xl text-lg"
         onClick={onRetest}
       >
-        <RefreshCw className="mr-2 !size-5" /> Thử mẫu đất khác
+        <ArrowsClockwise weight="bold" className="mr-2 !size-5" /> Thử mẫu đất khác
       </Button>
     </div>
   );

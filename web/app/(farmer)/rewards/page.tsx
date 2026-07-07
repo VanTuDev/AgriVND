@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Award } from "lucide-react";
+import { Medal } from "@phosphor-icons/react";
 
+import { ItemIcon } from "@/components/item-icon";
 import { Button } from "@/components/ui/button";
 import { getPoints } from "@/lib/history";
 import { rewards } from "@/lib/mock-data";
@@ -19,7 +20,7 @@ export default function RewardsPage() {
   return (
     <div className="mx-auto max-w-md space-y-5 px-4 pt-6">
       <div className="rounded-2xl bg-primary p-6 text-center text-primary-foreground shadow-md">
-        <Award className="mx-auto mb-2 size-10" />
+        <Medal weight="duotone" className="mx-auto mb-2 size-12" />
         <p className="text-lg">Điểm của bác</p>
         <p className="text-5xl font-bold">{points}</p>
         <p className="mt-2 text-sm opacity-90">
@@ -37,9 +38,7 @@ export default function RewardsPage() {
               key={reward.id}
               className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm"
             >
-              <span className="text-4xl" aria-hidden>
-                {reward.emoji}
-              </span>
+              <ItemIcon name={reward.icon} />
               <div className="min-w-0 flex-1">
                 <p className="font-bold leading-tight">{reward.name}</p>
                 <p className="text-sm text-muted-foreground">

@@ -26,8 +26,18 @@ export function getHistory(): ScanRecord[] {
 }
 
 export function addToHistory(record: ScanRecord): void {
-  const history = [record, ...getHistory()].slice(0, 50);
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  try {
+    const history = [record, ...getHistory()].slice(0, 50);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  } catch {
+    // localStorage đầy (QuotaExceeded): giữ 10 bản ghi mới nhất rồi thử lại.
+    try {
+      const trimmed = [record, ...getHistory()].slice(0, 10);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+    } catch {
+      // Không lưu được lịch sử cũng không được chặn kết quả chẩn đoán.
+    }
+  }
 }
 
 export function clearHistory(): void {
@@ -45,16 +55,27 @@ export function addPoints(amount: number): number {
   return total;
 }
 
-/** Thu nhỏ ảnh thành thumbnail dataURL để lưu localStorage không bị đầy. */
+/**
+ * Thu nhỏ ảnh thành thumbnail dataURL để lưu localStorage không bị đầy.
+ * Trả về chuỗi rỗng nếu trình duyệt không hỗ trợ — thumbnail là phụ,
+ * không được chặn flow chẩn đoán.
+ */
 export async function makeThumbnail(
   file: File,
   maxSize = 160
 ): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const scale = maxSize / Math.max(bitmap.width, bitmap.height);
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.7);
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = maxSize / Math.max(bitmap.width, bitmap.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return "";
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return canvas.toDataURL("image/jpeg", 0.7);
+  } catch {
+    return "";
+  }
 }

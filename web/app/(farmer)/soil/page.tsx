@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Analyzing } from "@/components/farmer/analyzing";
+import { PageHeader } from "@/components/farmer/page-header";
 import { PhotoCapture } from "@/components/farmer/photo-capture";
 import { SoilResultView } from "@/components/farmer/soil-result";
 import { Button } from "@/components/ui/button";
@@ -42,23 +43,28 @@ export default function SoilPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 pt-6">
+    <div className="mx-auto max-w-md px-4 pt-4">
       {step === "photo" && (
-        <PhotoCapture
-          title="Chụp giấy thử trên Bảng màu chuẩn"
-          hint="Đặt giấy thử pH lên Bảng màu chuẩn AgriViet rồi chụp thẳng từ trên xuống."
-          onConfirm={analyze}
-        />
+        <>
+          <PageHeader title="Phân tích đất" />
+          <PhotoCapture
+            hint="Đặt giấy thử pH lên Bảng màu chuẩn AgriViet rồi chụp thẳng từ trên xuống."
+            onConfirm={analyze}
+          />
+        </>
       )}
 
       {step === "analyzing" && <Analyzing message="Đang phân tích mẫu đất…" />}
 
       {step === "result" && result && (
-        <SoilResultView
-          result={result}
-          offlineMock={offlineMock}
-          onRetest={() => setStep("photo")}
-        />
+        <>
+          <PageHeader title="Kết quả phân tích đất" onBack={() => setStep("photo")} />
+          <SoilResultView
+            result={result}
+            offlineMock={offlineMock}
+            onRetest={() => setStep("photo")}
+          />
+        </>
       )}
 
       {step === "error" && (
