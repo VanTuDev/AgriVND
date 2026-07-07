@@ -3,15 +3,15 @@ import {
   Camera,
   Flask,
   Gift,
+  HandHeart,
   Leaf,
-  Phone,
   ShoppingCart,
 } from "@phosphor-icons/react/dist/ssr";
 
 const quickLinks = [
+  { href: "/contribute", label: "Góp ảnh", icon: HandHeart },
   { href: "/rewards", label: "Đổi quà", icon: Gift },
   { href: "/shop", label: "Mua vật tư", icon: ShoppingCart },
-  { href: "/experts", label: "Hỏi chuyên gia", icon: Phone },
 ];
 
 export default function FarmerHomePage() {

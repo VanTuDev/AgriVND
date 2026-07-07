@@ -1,15 +1,27 @@
 import { ReviewQueue } from "@/components/admin/review-queue";
 import { StatTile } from "@/components/admin/stat-tile";
+import { prisma } from "@/lib/prisma";
 
-// Số liệu mock — thay bằng query Prisma khi nối database.
-const stats = [
-  { label: "Lượt quét hôm nay", value: "128", sub: "+18% so với hôm qua" },
-  { label: "Ảnh chờ duyệt", value: "5", sub: "Mục tiêu: xử lý trong 24h" },
-  { label: "Người dùng hoạt động", value: "342", sub: "7 ngày gần nhất" },
-  { label: "Tỷ lệ gọi LLM fallback", value: "12%", sub: "Confidence < 70%" },
-];
+export const dynamic = "force-dynamic";
 
-export default function AdminDashboardPage() {
+export default async function AdminDashboardPage() {
+  const [pending, approved, totalContrib, users] = await Promise.all([
+    prisma.contribution.count({ where: { status: "PENDING" } }),
+    prisma.contribution.count({ where: { status: "APPROVED" } }),
+    prisma.contribution.count(),
+    prisma.user.count(),
+  ]);
+
+  const approvalRate =
+    totalContrib > 0 ? Math.round((approved / totalContrib) * 100) : 0;
+
+  const stats = [
+    { label: "Ảnh chờ duyệt", value: String(pending), sub: "Mục tiêu: xử lý trong 24h" },
+    { label: "Ảnh đã vào dataset", value: String(approved), sub: "Đã duyệt & gán nhãn" },
+    { label: "Người dùng", value: String(users), sub: "Tổng thiết bị/tài khoản" },
+    { label: "Tỷ lệ duyệt", value: `${approvalRate}%`, sub: "Ảnh hợp lệ / tổng gửi" },
+  ];
+
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-bold">Tổng quan</h1>

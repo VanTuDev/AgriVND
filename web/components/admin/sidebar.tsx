@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Database,
   Leaf,
   Package,
   SquaresFour,
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/admin/dashboard", label: "Tổng quan", icon: SquaresFour },
+  { href: "/admin/dataset", label: "Kho dữ liệu", icon: Database },
   { href: "/admin/orders", label: "Đơn hàng", icon: Truck },
   { href: "/admin/products", label: "Sản phẩm", icon: Package },
   { href: "/admin/experts", label: "Chuyên gia", icon: UserSound },
