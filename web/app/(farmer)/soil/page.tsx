@@ -14,7 +14,6 @@ type Step = "photo" | "analyzing" | "result" | "error";
 export default function SoilPage() {
   const [step, setStep] = useState<Step>("photo");
   const [result, setResult] = useState<SoilResult | null>(null);
-  const [offlineMock, setOfflineMock] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   async function analyze(file: File) {
@@ -34,7 +33,6 @@ export default function SoilPage() {
       }
 
       setResult(data);
-      setOfflineMock(Boolean(data.offline_mock));
       setStep("result");
     } catch {
       setErrorMessage("Không phân tích được ảnh, bác thử lại nhé.");
@@ -59,11 +57,7 @@ export default function SoilPage() {
       {step === "result" && result && (
         <>
           <PageHeader title="Kết quả phân tích đất" onBack={() => setStep("photo")} />
-          <SoilResultView
-            result={result}
-            offlineMock={offlineMock}
-            onRetest={() => setStep("photo")}
-          />
+          <SoilResultView result={result} onRetest={() => setStep("photo")} />
         </>
       )}
 

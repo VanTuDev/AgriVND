@@ -22,7 +22,6 @@ export default function ScanPage() {
   const [crop, setCrop] = useState<CropType>("RICE");
   const [result, setResult] = useState<DiagnosisResult | null>(null);
   const [thumbnail, setThumbnail] = useState<string | null>(null);
-  const [offlineMock, setOfflineMock] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   async function analyze(file: File) {
@@ -48,7 +47,6 @@ export default function ScanPage() {
       }
 
       setResult(data);
-      setOfflineMock(Boolean(data.offline_mock));
       addToHistory({
         id: makeId(),
         scannedAt: new Date().toISOString(),
@@ -70,7 +68,6 @@ export default function ScanPage() {
     setStep("crop");
     setResult(null);
     setThumbnail(null);
-    setOfflineMock(false);
   }
 
   return (
@@ -110,7 +107,6 @@ export default function ScanPage() {
           <DiagnosisResultView
             result={result}
             thumbnail={thumbnail}
-            offlineMock={offlineMock}
             onRescan={reset}
           />
         </>

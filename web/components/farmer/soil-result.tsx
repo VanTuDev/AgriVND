@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowsClockwise, Lightbulb, Plant, WifiSlash } from "@phosphor-icons/react";
+import { ArrowsClockwise, Lightbulb, Plant } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,11 +45,9 @@ function NutrientRow({
 
 export function SoilResultView({
   result,
-  offlineMock,
   onRetest,
 }: {
   result: SoilResult;
-  offlineMock: boolean;
   onRetest: () => void;
 }) {
   const ph = phLabel(result.ph);
@@ -57,13 +55,6 @@ export function SoilResultView({
 
   return (
     <div className="space-y-4">
-      {offlineMock && (
-        <p className="flex items-center gap-2 rounded-xl bg-accent/10 p-3 text-sm text-accent">
-          <WifiSlash weight="bold" className="size-5 shrink-0" />
-          Kết quả minh họa (chưa kết nối máy chủ AI).
-        </p>
-      )}
-
       <Card className="rounded-2xl text-center">
         <CardHeader className="pb-0">
           <CardTitle className="text-lg text-muted-foreground">

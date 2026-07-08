@@ -1,9 +1,10 @@
-"""Chẩn đoán bệnh bằng Vision LLM (Gemini) — "Đường 1" trước khi có TFLite.
+"""Chẩn đoán bệnh + phân tích đất bằng Vision LLM (Gemini) — "Đường 1"
+trước khi có TFLite.
 
 Gửi ảnh + loại cây người dùng chọn; yêu cầu JSON có kiểm tra chéo:
-nếu ảnh không phải lá, hoặc là lá của cây KHÁC loại đã chọn → trả lỗi
-người-đọc-được để UI hướng dẫn chọn lại. LLM lỗi/hết quota → raise
-LlmUnavailable để router rơi về mock.
+nếu ảnh không phải lá, hoặc là lá của cây KHÁC loại đã chọn → raise
+WrongImage (422). LLM lỗi/hết quota → raise LlmUnavailable; router trả
+lỗi 503 THẬT cho người dùng (không dùng kết quả mock).
 """
 
 import base64
@@ -18,6 +19,7 @@ from app.models.schemas import (
     DiagnoseResponse,
     RecommendedProduct,
     Severity,
+    SoilAnalyzeResponse,
 )
 
 logger = logging.getLogger(__name__)
@@ -108,9 +110,10 @@ Nhiệm vụ, trả về JSON đúng schema:
 Viết toàn bộ bằng tiếng Việt."""
 
 
-async def diagnose_with_llm(
-    image_bytes: bytes, crop_type: CropType, mime_type: str = "image/jpeg"
-) -> DiagnoseResponse:
+async def _call_gemini(
+    image_bytes: bytes, mime_type: str, prompt: str, schema: dict
+) -> dict:
+    """Gọi Gemini vision, trả JSON đã parse. Lỗi mạng/quota → LlmUnavailable."""
     if not llm_enabled():
         raise LlmUnavailable("GEMINI_API_KEY chưa cấu hình")
 
@@ -124,7 +127,7 @@ async def diagnose_with_llm(
                             "data": base64.b64encode(image_bytes).decode(),
                         }
                     },
-                    {"text": _build_prompt(crop_type)},
+                    {"text": prompt},
                 ]
             }
         ],
@@ -132,12 +135,12 @@ async def diagnose_with_llm(
             "temperature": 0.2,
             "maxOutputTokens": 2048,
             "responseMimeType": "application/json",
-            "responseSchema": _RESPONSE_SCHEMA,
+            "responseSchema": schema,
         },
     }
 
     try:
-        async with httpx.AsyncClient(timeout=45) as client:
+        async with httpx.AsyncClient(timeout=55) as client:
             res = await client.post(
                 GEMINI_URL.format(model=settings.gemini_model),
                 headers={"x-goog-api-key": settings.gemini_api_key},
@@ -152,9 +155,17 @@ async def diagnose_with_llm(
 
     try:
         text = res.json()["candidates"][0]["content"]["parts"][0]["text"]
-        data = json.loads(text)
+        return json.loads(text)
     except (KeyError, IndexError, json.JSONDecodeError) as exc:
         raise LlmUnavailable(f"Gemini trả dữ liệu không đọc được: {exc}") from exc
+
+
+async def diagnose_with_llm(
+    image_bytes: bytes, crop_type: CropType, mime_type: str = "image/jpeg"
+) -> DiagnoseResponse:
+    data = await _call_gemini(
+        image_bytes, mime_type, _build_prompt(crop_type), _RESPONSE_SCHEMA
+    )
 
     crop_vi = CROP_NAMES_VI[crop_type]
     if not data["is_leaf"]:
@@ -191,4 +202,56 @@ async def diagnose_with_llm(
             for p in data["recommended_products"][:3]
         ],
         used_llm_fallback=True,
+    )
+
+
+# ---------- Phân tích đất qua Gemini ----------
+
+_SOIL_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "is_soil_test": {"type": "BOOLEAN"},
+        "ph": {"type": "NUMBER"},
+        "nitrogen": {"type": "NUMBER"},
+        "phosphorus": {"type": "NUMBER"},
+        "potassium": {"type": "NUMBER"},
+        "recommendation": {"type": "STRING"},
+    },
+    "required": [
+        "is_soil_test",
+        "ph",
+        "nitrogen",
+        "phosphorus",
+        "potassium",
+        "recommendation",
+    ],
+}
+
+_SOIL_PROMPT = """Bạn là chuyên gia thổ nhưỡng Việt Nam. Ảnh là giấy thử pH đất
+(que quỳ/test kit) do nông dân chụp, thường đặt cạnh bảng màu chuẩn.
+
+Trả JSON đúng schema:
+- is_soil_test: ảnh có phải giấy/que thử đất không (không phải lá, người, vật khác).
+- ph: ước lượng độ pH đất (0-14) dựa trên MÀU giấy thử so với bảng màu trong ảnh.
+- nitrogen, phosphorus, potassium: ước lượng mg/kg nếu có ô test tương ứng, không có thì để 0.
+- recommendation: lời khuyên cải tạo đất bằng tiếng Việt (bón vôi/lân/hữu cơ…), 2-3 câu, dễ hiểu.
+Nếu không phải ảnh thử đất, đặt is_soil_test=false và các số bằng 0."""
+
+
+async def analyze_soil_with_llm(
+    image_bytes: bytes, mime_type: str = "image/jpeg"
+) -> SoilAnalyzeResponse:
+    data = await _call_gemini(image_bytes, mime_type, _SOIL_PROMPT, _SOIL_SCHEMA)
+
+    if not data["is_soil_test"]:
+        raise WrongImage(
+            "Ảnh này không phải giấy thử đất — bác chụp lại que/giấy thử pH nhé."
+        )
+
+    return SoilAnalyzeResponse(
+        ph=round(min(14.0, max(0.0, float(data["ph"]))), 1),
+        nitrogen=float(data["nitrogen"]),
+        phosphorus=float(data["phosphorus"]),
+        potassium=float(data["potassium"]),
+        recommendation=data["recommendation"],
     )

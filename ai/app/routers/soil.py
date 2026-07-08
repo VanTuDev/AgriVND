@@ -1,8 +1,17 @@
+import logging
+
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from app.models.schemas import SoilAnalyzeResponse
-from app.services import calibration
+from app.services.llm_vision import (
+    LlmUnavailable,
+    WrongImage,
+    analyze_soil_with_llm,
+    llm_enabled,
+)
 from app.services.spam_filter import check_image
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["soil"])
 
@@ -22,4 +31,22 @@ async def analyze_soil(
     if not quality.is_valid:
         raise HTTPException(status_code=422, detail=quality.reason)
 
-    return await calibration.analyze_soil(image_bytes, kit_id)
+    # Phân tích đất thật bằng Vision LLM. KHÔNG có kết quả mock.
+    if not llm_enabled():
+        raise HTTPException(
+            status_code=503,
+            detail="Máy chủ AI chưa được cấu hình. Vui lòng liên hệ quản trị.",
+        )
+
+    try:
+        return await analyze_soil_with_llm(
+            image_bytes, mime_type=image.content_type or "image/jpeg"
+        )
+    except WrongImage as exc:
+        raise HTTPException(status_code=422, detail=exc.message) from exc
+    except LlmUnavailable as exc:
+        logger.warning("LLM unavailable: %s", exc)
+        raise HTTPException(
+            status_code=503,
+            detail="Máy chủ AI đang bận, bác chờ giây lát rồi chụp lại nhé.",
+        ) from exc

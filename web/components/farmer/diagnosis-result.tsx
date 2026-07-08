@@ -6,7 +6,6 @@ import {
   FirstAidKit,
   MagnifyingGlass,
   ShoppingCart,
-  WifiSlash,
 } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
@@ -19,25 +18,16 @@ import type { DiagnosisResult } from "@/lib/mock-data";
 export function DiagnosisResultView({
   result,
   thumbnail,
-  offlineMock,
   onRescan,
 }: {
   result: DiagnosisResult;
   thumbnail: string | null;
-  offlineMock: boolean;
   onRescan: () => void;
 }) {
   const ttsText = `Kết quả chẩn đoán: ${result.disease_name}. Triệu chứng: ${result.symptoms}. Cách điều trị: ${result.treatment}`;
 
   return (
     <div className="space-y-4">
-      {offlineMock && (
-        <p className="flex items-center gap-2 rounded-xl bg-accent/10 p-3 text-sm text-accent">
-          <WifiSlash weight="bold" className="size-5 shrink-0" />
-          Kết quả minh họa (chưa kết nối máy chủ AI).
-        </p>
-      )}
-
       <div className="flex items-center gap-4">
         {thumbnail && (
           /* eslint-disable-next-line @next/next/no-img-element */

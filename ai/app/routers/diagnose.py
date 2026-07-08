@@ -3,7 +3,6 @@ import logging
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from app.models.schemas import CropType, DiagnoseResponse
-from app.services import inference
 from app.services.llm_vision import (
     LlmUnavailable,
     WrongImage,
@@ -32,18 +31,25 @@ async def diagnose(
     if not quality.is_valid:
         raise HTTPException(status_code=422, detail=quality.reason)
 
-    # Đường 1: Vision LLM (Gemini). Ảnh sai cây/không phải lá → báo người
-    # dùng. LLM chết/hết quota → rơi về mock để app không bao giờ đứng.
-    if llm_enabled():
-        try:
-            return await diagnose_with_llm(
-                image_bytes,
-                crop_type,
-                mime_type=image.content_type or "image/jpeg",
-            )
-        except WrongImage as exc:
-            raise HTTPException(status_code=422, detail=exc.message) from exc
-        except LlmUnavailable as exc:
-            logger.warning("LLM unavailable, dùng mock: %s", exc)
+    # Chẩn đoán thật bằng Vision LLM (Gemini). KHÔNG có kết quả mock:
+    # LLM lỗi/hết quota → báo lỗi thật để người dùng thử lại.
+    if not llm_enabled():
+        raise HTTPException(
+            status_code=503,
+            detail="Máy chủ AI chưa được cấu hình. Vui lòng liên hệ quản trị.",
+        )
 
-    return await inference.diagnose(image_bytes, crop_type)
+    try:
+        return await diagnose_with_llm(
+            image_bytes,
+            crop_type,
+            mime_type=image.content_type or "image/jpeg",
+        )
+    except WrongImage as exc:
+        raise HTTPException(status_code=422, detail=exc.message) from exc
+    except LlmUnavailable as exc:
+        logger.warning("LLM unavailable: %s", exc)
+        raise HTTPException(
+            status_code=503,
+            detail="Máy chủ AI đang bận, bác chờ giây lát rồi chụp lại nhé.",
+        ) from exc

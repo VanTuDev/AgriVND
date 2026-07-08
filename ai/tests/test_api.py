@@ -42,23 +42,78 @@ def test_health():
     assert body["status"] == "ok"
 
 
-def test_diagnose_returns_mock_per_crop():
-    for crop, expected in [
-        ("RICE", "Đạo ôn"),
-        ("COFFEE", "Gỉ sắt"),
-        ("DURIAN", "Thán thư"),
-    ]:
-        res = client.post(
-            "/api/v1/diagnose",
-            files={"image": ("leaf.jpg", _image_bytes(), "image/jpeg")},
-            data={"crop_type": crop},
+def test_diagnose_503_when_llm_disabled():
+    # Fixture đã tắt LLM → không có mock, phải báo lỗi 503 (không giả kết quả).
+    res = client.post(
+        "/api/v1/diagnose",
+        files={"image": ("leaf.jpg", _image_bytes(), "image/jpeg")},
+        data={"crop_type": "RICE"},
+    )
+    assert res.status_code == 503
+
+
+def test_diagnose_success_with_llm(monkeypatch):
+    from app.models.schemas import DiagnoseResponse, Severity
+    import app.routers.diagnose as router
+
+    async def fake(_bytes, crop_type, mime_type="image/jpeg"):
+        return DiagnoseResponse(
+            disease_name="Đạo ôn lá (Rice Blast)",
+            confidence=0.9,
+            severity=Severity.HIGH,
+            symptoms="…",
+            treatment="…",
+            recommended_products=[],
+            used_llm_fallback=True,
         )
-        assert res.status_code == 200, res.text
-        body = res.json()
-        assert expected in body["disease_name"]
-        assert 0 <= body["confidence"] <= 1
-        assert body["severity"] in {"LOW", "MEDIUM", "HIGH"}
-        assert body["recommended_products"]
+
+    monkeypatch.setattr(router, "llm_enabled", lambda: True)
+    monkeypatch.setattr(router, "diagnose_with_llm", fake)
+
+    res = client.post(
+        "/api/v1/diagnose",
+        files={"image": ("leaf.jpg", _image_bytes(), "image/jpeg")},
+        data={"crop_type": "RICE"},
+    )
+    assert res.status_code == 200, res.text
+    assert "Đạo ôn" in res.json()["disease_name"]
+
+
+def test_diagnose_wrong_crop_returns_422(monkeypatch):
+    from app.services.llm_vision import WrongImage
+    import app.routers.diagnose as router
+
+    async def fake(_bytes, crop_type, mime_type="image/jpeg"):
+        raise WrongImage("Ảnh này có vẻ là lá ngô, không phải cây lúa.")
+
+    monkeypatch.setattr(router, "llm_enabled", lambda: True)
+    monkeypatch.setattr(router, "diagnose_with_llm", fake)
+
+    res = client.post(
+        "/api/v1/diagnose",
+        files={"image": ("leaf.jpg", _image_bytes(), "image/jpeg")},
+        data={"crop_type": "RICE"},
+    )
+    assert res.status_code == 422
+    assert "ngô" in res.json()["detail"]
+
+
+def test_diagnose_llm_unavailable_returns_503(monkeypatch):
+    from app.services.llm_vision import LlmUnavailable
+    import app.routers.diagnose as router
+
+    async def fake(_bytes, crop_type, mime_type="image/jpeg"):
+        raise LlmUnavailable("Gemini trả 503")
+
+    monkeypatch.setattr(router, "llm_enabled", lambda: True)
+    monkeypatch.setattr(router, "diagnose_with_llm", fake)
+
+    res = client.post(
+        "/api/v1/diagnose",
+        files={"image": ("leaf.jpg", _image_bytes(), "image/jpeg")},
+        data={"crop_type": "RICE"},
+    )
+    assert res.status_code == 503
 
 
 def test_diagnose_rejects_invalid_crop():
@@ -110,7 +165,28 @@ def test_diagnose_rejects_oversized_image():
     assert res.status_code == 413
 
 
-def test_soil_analyze():
+def test_soil_503_when_llm_disabled():
+    res = client.post(
+        "/api/v1/soil/analyze",
+        files={"image": ("strip.jpg", _image_bytes(), "image/jpeg")},
+        data={"kit_id": "KIT-TEST"},
+    )
+    assert res.status_code == 503
+
+
+def test_soil_success_with_llm(monkeypatch):
+    from app.models.schemas import SoilAnalyzeResponse
+    import app.routers.soil as router
+
+    async def fake(_bytes, mime_type="image/jpeg"):
+        return SoilAnalyzeResponse(
+            ph=5.8, nitrogen=40, phosphorus=25, potassium=80,
+            recommendation="Bón vôi cải tạo đất chua.",
+        )
+
+    monkeypatch.setattr(router, "llm_enabled", lambda: True)
+    monkeypatch.setattr(router, "analyze_soil_with_llm", fake)
+
     res = client.post(
         "/api/v1/soil/analyze",
         files={"image": ("strip.jpg", _image_bytes(), "image/jpeg")},

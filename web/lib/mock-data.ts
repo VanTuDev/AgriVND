@@ -38,42 +38,6 @@ export interface DiagnosisResult {
   used_llm_fallback: boolean;
 }
 
-// Fallback khi AI service (cổng 8000) không chạy — app vẫn demo được trọn flow.
-export const fallbackDiagnoses: Record<CropType, DiagnosisResult> = {
-  RICE: {
-    disease_name: "Đạo ôn lá (Rice Blast)",
-    confidence: 0.92,
-    severity: "HIGH",
-    symptoms: "Vết bệnh hình thoi màu xám tro, viền nâu đậm trên phiến lá.",
-    treatment:
-      "Phun thuốc chứa hoạt chất Tricyclazole khi bệnh chớm xuất hiện; ngưng bón đạm, giữ mực nước ruộng ổn định.",
-    recommended_products: [
-      { name: "Beam 75WP", dosage: "0.4 kg/ha, phun 400 L nước" },
-    ],
-    used_llm_fallback: false,
-  },
-  COFFEE: {
-    disease_name: "Gỉ sắt cà phê (Coffee Leaf Rust)",
-    confidence: 0.88,
-    severity: "MEDIUM",
-    symptoms: "Đốm vàng cam ở mặt dưới lá, lá rụng sớm.",
-    treatment:
-      "Phun gốc đồng (Copper Oxychloride) định kỳ đầu mùa mưa; tỉa cành tạo thông thoáng.",
-    recommended_products: [{ name: "Norshield 86.2WG", dosage: "2.5 kg/ha" }],
-    used_llm_fallback: false,
-  },
-  DURIAN: {
-    disease_name: "Thán thư sầu riêng (Anthracnose)",
-    confidence: 0.85,
-    severity: "MEDIUM",
-    symptoms: "Đốm nâu lan từ mép lá vào trong, tâm vết bệnh khô xám.",
-    treatment:
-      "Cắt bỏ lá bệnh, phun Mancozeb hoặc Azoxystrobin; bón cân đối, tránh thừa đạm.",
-    recommended_products: [{ name: "Amistar 250SC", dosage: "0.3 L/ha" }],
-    used_llm_fallback: false,
-  },
-};
-
 export interface SoilResult {
   ph: number;
   nitrogen: number;
@@ -81,15 +45,6 @@ export interface SoilResult {
   potassium: number;
   recommendation: string;
 }
-
-export const fallbackSoil: SoilResult = {
-  ph: 5.8,
-  nitrogen: 40,
-  phosphorus: 25,
-  potassium: 80,
-  recommendation:
-    "Đất hơi chua — bón vôi nông nghiệp 500 kg/ha trước khi bón lót; bổ sung phân lân nung chảy để cải thiện P.",
-};
 
 export const rewards: {
   id: string;
