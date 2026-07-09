@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle, HandHeart } from "@phosphor-icons/react";
 
 import { Analyzing } from "@/components/farmer/analyzing";
 import { CropPicker } from "@/components/farmer/crop-picker";
 import { PageHeader } from "@/components/farmer/page-header";
 import { PhotoCapture } from "@/components/farmer/photo-capture";
 import { Button } from "@/components/ui/button";
+import { MaterialIcon } from "@/components/ui/material-icon";
 import { getDeviceId } from "@/lib/device";
 import type { CropType } from "@/lib/mock-data";
 
@@ -43,24 +43,37 @@ export default function ContributePage() {
     }
   }
 
+  if (step === "photo") {
+    return (
+      <div className="flex min-h-screen flex-col">
+        <PageHeader title="Chụp lá cần góp" onBack={() => setStep("crop")} />
+        <PhotoCapture
+          hint="Chụp rõ vùng lá có dấu hiệu bệnh. Ảnh càng rõ, AI học càng tốt."
+          confirmLabel="GỬI GÓP ẢNH"
+          onConfirm={submit}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="mx-auto max-w-md px-4 pt-4">
+    <div className="mx-auto max-w-xl px-container-margin py-base">
       {step === "intro" && (
         <>
           <PageHeader title="Góp ảnh vào kho dữ liệu" />
           <div className="space-y-5 pt-4 text-center">
-            <HandHeart weight="duotone" className="mx-auto size-20 text-primary" />
-            <p className="text-lg leading-relaxed">
+            <MaterialIcon name="volunteer_activism" className="mx-auto text-[80px] text-primary" />
+            <p className="font-body-lg text-body-lg text-on-surface">
               Ảnh lá bệnh của bác giúp AgriViet dạy AI ngày càng chẩn đoán
               chính xác hơn cho bà con.
             </p>
-            <p className="rounded-2xl bg-secondary p-4 text-base">
+            <p className="rounded-xl bg-primary-container/30 p-4 font-body-md text-body-md text-on-surface">
               Mỗi ảnh được <b className="text-primary">chuyên gia duyệt</b> sẽ
               cộng <b className="text-primary">+20 điểm</b> đổi quà.
             </p>
             <Button
               size="lg"
-              className="h-16 w-full rounded-2xl text-xl font-bold"
+              className="h-16 w-full rounded-xl font-headline-md-mobile text-headline-md-mobile"
               onClick={() => setStep("crop")}
             >
               Bắt đầu góp ảnh
@@ -81,47 +94,36 @@ export default function ContributePage() {
         </>
       )}
 
-      {step === "photo" && (
-        <>
-          <PageHeader title="Chụp lá cần góp" onBack={() => setStep("crop")} />
-          <PhotoCapture
-            hint="Chụp rõ vùng lá có dấu hiệu bệnh. Ảnh càng rõ, AI học càng tốt."
-            confirmLabel="GỬI GÓP ẢNH"
-            onConfirm={submit}
-          />
-        </>
-      )}
-
       {step === "sending" && <Analyzing message="Đang gửi ảnh lên kho dữ liệu…" />}
 
       {step === "done" && (
         <div className="space-y-5 pt-16 text-center">
-          <CheckCircle weight="fill" className="mx-auto size-24 text-primary" />
-          <h1 className="text-2xl font-bold text-primary">Cảm ơn bác!</h1>
-          <p className="text-lg leading-relaxed">
+          <MaterialIcon name="check_circle" filled className="mx-auto text-[96px] text-primary" />
+          <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-primary">
+            Cảm ơn bác!
+          </h1>
+          <p className="font-body-lg text-body-lg text-on-surface">
             Ảnh đã được gửi. Chuyên gia sẽ duyệt trong thời gian sớm nhất và
             cộng điểm cho bác.
           </p>
-          <div className="space-y-3">
-            <Button
-              size="lg"
-              className="h-14 w-full rounded-2xl text-lg"
-              onClick={() => setStep("crop")}
-            >
-              Góp thêm ảnh
-            </Button>
-          </div>
+          <Button
+            size="lg"
+            className="h-14 w-full rounded-xl text-body-lg"
+            onClick={() => setStep("crop")}
+          >
+            Góp thêm ảnh
+          </Button>
         </div>
       )}
 
       {step === "error" && (
         <div className="space-y-4 pt-16 text-center">
-          <p className="text-xl font-semibold text-destructive">
+          <p className="font-headline-md-mobile text-headline-md-mobile text-error">
             {errorMessage}
           </p>
           <Button
             size="lg"
-            className="h-14 w-full rounded-2xl text-lg"
+            className="h-14 w-full rounded-xl text-body-lg"
             onClick={() => setStep("photo")}
           >
             Thử lại

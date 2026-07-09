@@ -1,5 +1,3 @@
-import { cn } from "@/lib/utils";
-
 /** Chỉ báo bước "Bước 1/2" — giúp người dùng biết mình đang ở đâu. */
 export function StepIndicator({
   current,
@@ -11,20 +9,23 @@ export function StepIndicator({
   labels: string[];
 }) {
   return (
-    <div className="mb-5 space-y-2">
-      <div className="flex gap-2">
-        {Array.from({ length: total }, (_, i) => (
-          <span
-            key={i}
-            className={cn(
-              "h-2 flex-1 rounded-full",
-              i < current ? "bg-primary" : "bg-muted"
-            )}
-          />
-        ))}
+    <div className="mb-8 mt-4">
+      <div className="mb-2 flex items-end justify-between">
+        <span className="font-label-lg text-label-lg uppercase tracking-wider text-primary">
+          Tiến trình
+        </span>
+        <span className="font-label-lg text-label-lg text-on-surface-variant">
+          Bước {current}/{total}
+        </span>
       </div>
-      <p className="text-center text-sm font-semibold text-muted-foreground">
-        Bước {current}/{total}: {labels[current - 1]}
+      <div className="h-3 w-full overflow-hidden rounded-full border border-outline-variant/30 bg-surface-variant">
+        <div
+          className="h-full rounded-full bg-primary transition-all duration-700 ease-out"
+          style={{ width: `${(current / total) * 100}%` }}
+        />
+      </div>
+      <p className="mt-2 text-center font-body-md text-body-md text-on-surface-variant">
+        {labels[current - 1]}
       </p>
     </div>
   );

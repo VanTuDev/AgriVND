@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kết Quả Chẩn Đoán - AgriViet AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "error-container": "#ffdad6",
+                    "on-tertiary-fixed-variant": "#802a00",
+                    "outline-variant": "#bfc9c0",
+                    "surface-container-low": "#e9f6fd",
+                    "secondary-fixed-dim": "#e4beb2",
+                    "on-secondary-fixed-variant": "#5b4137",
+                    "on-tertiary-fixed": "#380d00",
+                    "on-secondary": "#ffffff",
+                    "on-primary-fixed-variant": "#085134",
+                    "on-secondary-container": "#795c51",
+                    "on-error-container": "#93000a",
+                    "on-surface-variant": "#404942",
+                    "outline": "#707972",
+                    "on-tertiary": "#ffffff",
+                    "on-tertiary-container": "#ffb69c",
+                    "surface-container": "#e3f0f8",
+                    "secondary-fixed": "#ffdbce",
+                    "on-primary": "#ffffff",
+                    "surface-tint": "#296a4a",
+                    "on-primary-container": "#93d5ae",
+                    "surface-variant": "#d7e4ec",
+                    "secondary": "#75584d",
+                    "inverse-surface": "#263238",
+                    "surface-dim": "#cfdce4",
+                    "surface-container-high": "#ddeaf2",
+                    "secondary-container": "#fed7ca",
+                    "primary": "#00452a",
+                    "surface-container-highest": "#d7e4ec",
+                    "surface-bright": "#f4faff",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#002112",
+                    "on-background": "#111d23",
+                    "inverse-on-surface": "#e6f3fb",
+                    "background": "#f4faff",
+                    "tertiary-fixed-dim": "#ffb59a",
+                    "on-surface": "#111d23",
+                    "on-secondary-fixed": "#2b160f",
+                    "tertiary-fixed": "#ffdbcf",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary": "#6e2300",
+                    "on-error": "#ffffff",
+                    "primary-fixed": "#aef1c8",
+                    "primary-container": "#1b5e3f",
+                    "surface": "#f4faff",
+                    "tertiary-container": "#953200",
+                    "inverse-primary": "#93d5ae",
+                    "primary-fixed-dim": "#93d5ae"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "md": "20px",
+                    "xs": "4px",
+                    "lg": "32px",
+                    "sm": "12px",
+                    "xl": "48px",
+                    "gutter": "16px",
+                    "base": "8px",
+                    "container-margin": "20px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Be Vietnam Pro"],
+                    "body-lg": ["Be Vietnam Pro"],
+                    "body-md": ["Be Vietnam Pro"],
+                    "headline-md": ["Be Vietnam Pro"],
+                    "display-lg": ["Be Vietnam Pro"],
+                    "label-lg": ["Be Vietnam Pro"],
+                    "headline-lg-mobile": ["Be Vietnam Pro"]
+            },
+            "fontSize": {
+                    "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["22px", {"lineHeight": "30px", "fontWeight": "700"}],
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Be Vietnam Pro', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .severity-glow {
+            box-shadow: 0 0 15px rgba(110, 35, 0, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen pb-24">
+<!-- Top Navigation -->
+<header class="w-full top-0 sticky z-40 bg-background border-b-[1.5px] border-outline-variant flex items-center px-container-margin h-14">
+<button aria-label="Quay lại" class="mr-4 active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-primary">arrow_back</span>
+</button>
+<h1 class="font-headline-md-mobile text-headline-md-mobile font-bold text-primary">AgriViet AI</h1>
+</header>
+<main class="max-w-md mx-auto">
+<!-- Hero Section: Uploaded Image with Results -->
+<section class="relative w-full aspect-video md:aspect-square overflow-hidden bg-surface-dim">
+<img class="w-full h-full object-cover" data-alt="A macro close-up photograph of a vibrant green coffee leaf showing distinct orange, powdery fungal spots characteristic of coffee leaf rust. The lighting is bright, outdoor natural sunlight, creating a high-contrast and clear technical view for agricultural analysis. The overall aesthetic is professional and clinical, following a modern agricultural technology theme with earth-toned backgrounds and forest green accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwfGP6WsvhMWSu8TfQJ-Uw383GDSiFioZaW6mFHc0zxmE6YC4LeqB77dv2Y4Dr5mPkUviFFZpGzz6BELxjLZG8Gfvw_mJBQiC6vBK9rwGu-nU0-mBLVmDuUcKLSON7rXPhaSItrhXDwTnjYISbbHT3A1yXn1Z3aBRa9DI3gljoiHDccO5D30520Yft0nWPgupcuFRv9urge1W1Ncp-9ZGwad-TE-CmdZ3xz_C3Nxk_hNm2HwEbFsxqRg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-container-margin">
+<div class="bg-primary-container text-on-primary-container inline-flex items-center gap-2 px-3 py-1 rounded-full w-fit mb-2">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-lg text-label-lg uppercase tracking-wider">Chẩn Đoán Hoàn Tất</span>
+</div>
+<h2 class="text-white font-headline-lg-mobile text-headline-lg-mobile">Bệnh rỉ sắt cà phê</h2>
+<div class="flex items-center gap-3 mt-1">
+<span class="text-white/90 font-body-md text-body-md">Độ tin cậy: 95%</span>
+<span class="bg-tertiary-container text-white px-3 py-0.5 rounded-lg font-label-lg text-label-lg severity-glow">
+                        Mức độ: Trung bình
+                    </span>
+</div>
+</div>
+</section>
+<!-- Result Details Bento -->
+<section class="px-container-margin py-base grid grid-cols-1 gap-4 -mt-4 relative z-10">
+<!-- Symptoms Card -->
+<div class="bg-surface-container-lowest border-[1.5px] border-outline-variant rounded-xl p-md shadow-sm">
+<div class="flex items-center gap-3 mb-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary">visibility</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Triệu chứng</h3>
+</div>
+<ul class="space-y-3">
+<li class="flex gap-3">
+<span class="text-tertiary mt-1">•</span>
+<p class="font-body-md text-body-md text-on-surface-variant">Xuất hiện các vết đốm nhỏ màu vàng nhạt trên mặt dưới của lá.</p>
+</li>
+<li class="flex gap-3">
+<span class="text-tertiary mt-1">•</span>
+<p class="font-body-md text-body-md text-on-surface-variant">Vết bệnh lớn dần thành các ổ bào tử bột màu cam/rỉ sắt đặc trưng.</p>
+</li>
+<li class="flex gap-3">
+<span class="text-tertiary mt-1">•</span>
+<p class="font-body-md text-body-md text-on-surface-variant">Lá bị bệnh nặng sẽ chuyển sang màu nâu, khô và rụng sớm.</p>
+</li>
+</ul>
+</div>
+<!-- Treatment Plan Card -->
+<div class="bg-surface-container-lowest border-[1.5px] border-outline-variant rounded-xl p-md shadow-sm border-l-4 border-l-primary">
+<div class="flex items-center gap-3 mb-sm">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">medication</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Phác đồ điều trị</h3>
+</div>
+<div class="space-y-4">
+<div class="p-sm bg-surface-container-low rounded-lg border-[1px] border-primary-fixed-dim">
+<span class="font-label-lg text-label-lg text-primary block mb-1">Thuốc đặc trị đề xuất</span>
+<p class="font-body-md text-body-md font-bold text-on-surface">Anvil 5SC hoặc Tilt Super 300EC</p>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 text-sm italic">Liều lượng: Pha 20-30ml cho bình 25 lít nước.</p>
+</div>
+<div class="p-sm bg-surface-container-low rounded-lg">
+<span class="font-label-lg text-label-lg text-secondary block mb-1">Dinh dưỡng bổ trợ</span>
+<p class="font-body-md text-body-md text-on-surface">Bổ sung phân bón lá giàu Kali và các nguyên tố vi lượng để tăng sức đề kháng cho cây.</p>
+</div>
+</div>
+</div>
+<!-- Expert CTA -->
+<div class="grid grid-cols-2 gap-3 mt-4">
+<button class="bg-surface-container-lowest border-2 border-secondary text-secondary font-bold h-14 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-all">
+<span class="material-symbols-outlined">support_agent</span>
+<span class="text-body-md">Tư vấn</span>
+</button>
+<button class="bg-primary text-white font-bold h-14 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-all shadow-lg">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="text-body-md">Mua thuốc</span>
+</button>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Shell -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-safe bg-surface-container-lowest border-t-[1.5px] border-outline-variant h-20 z-50">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-lg text-label-lg">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">document_scanner</span>
+<span class="font-label-lg text-label-lg">Scan Leaf</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">mood</span>
+<span class="font-label-lg text-label-lg">Soil</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-lg text-label-lg">History</span>
+</a>
+</nav>
+<script>
+        // Micro-interaction for feedback on click
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const originalBg = this.style.backgroundColor;
+                this.style.opacity = '0.7';
+                setTimeout(() => {
+                    this.style.opacity = '1';
+                }, 150);
+            });
+        });
+
+        // Simple intersection observer for reveal effect
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('opacity-100', 'translate-y-0');
+                    entry.target.classList.remove('opacity-0', 'translate-y-4');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section > div').forEach(el => {
+            el.classList.add('transition-all', 'duration-500', 'opacity-0', 'translate-y-4');
+            observer.observe(el);
+        });
+    </script>
+</body></html>

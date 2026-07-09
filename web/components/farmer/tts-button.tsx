@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SpeakerHigh, Stop } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
+import { MaterialIcon } from "@/components/ui/material-icon";
 
 /** Đọc to kết quả bằng giọng tiếng Việt (Web Speech API — chạy offline trên máy). */
 export function TtsButton({ text }: { text: string }) {
@@ -36,16 +36,16 @@ export function TtsButton({ text }: { text: string }) {
     <Button
       variant="outline"
       size="lg"
-      className="h-14 w-full rounded-2xl text-lg"
+      className="h-14 w-full rounded-xl border-2 border-secondary font-body-lg text-body-lg text-secondary"
       onClick={toggle}
     >
       {speaking ? (
         <>
-          <Stop weight="fill" className="mr-2 !size-5" /> Dừng đọc
+          <MaterialIcon name="stop" filled className="mr-2 text-[20px]" /> Dừng đọc
         </>
       ) : (
         <>
-          <SpeakerHigh weight="fill" className="mr-2 !size-5" /> Nghe kết quả
+          <MaterialIcon name="volume_up" filled className="mr-2 text-[20px]" /> Nghe kết quả
         </>
       )}
     </Button>

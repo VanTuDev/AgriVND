@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>AgriViet AI - Quét Lá</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "error-container": "#ffdad6",
+                    "on-tertiary-fixed-variant": "#802a00",
+                    "outline-variant": "#bfc9c0",
+                    "surface-container-low": "#e9f6fd",
+                    "secondary-fixed-dim": "#e4beb2",
+                    "on-secondary-fixed-variant": "#5b4137",
+                    "on-tertiary-fixed": "#380d00",
+                    "on-secondary": "#ffffff",
+                    "on-primary-fixed-variant": "#085134",
+                    "on-secondary-container": "#795c51",
+                    "on-error-container": "#93000a",
+                    "on-surface-variant": "#404942",
+                    "outline": "#707972",
+                    "on-tertiary": "#ffffff",
+                    "on-tertiary-container": "#ffb69c",
+                    "surface-container": "#e3f0f8",
+                    "secondary-fixed": "#ffdbce",
+                    "on-primary": "#ffffff",
+                    "surface-tint": "#296a4a",
+                    "on-primary-container": "#93d5ae",
+                    "surface-variant": "#d7e4ec",
+                    "secondary": "#75584d",
+                    "inverse-surface": "#263238",
+                    "surface-dim": "#cfdce4",
+                    "surface-container-high": "#ddeaf2",
+                    "secondary-container": "#fed7ca",
+                    "primary": "#00452a",
+                    "surface-container-highest": "#d7e4ec",
+                    "surface-bright": "#f4faff",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#002112",
+                    "on-background": "#111d23",
+                    "inverse-on-surface": "#e6f3fb",
+                    "background": "#f4faff",
+                    "tertiary-fixed-dim": "#ffb59a",
+                    "on-surface": "#111d23",
+                    "on-secondary-fixed": "#2b160f",
+                    "tertiary-fixed": "#ffdbcf",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary": "#6e2300",
+                    "on-error": "#ffffff",
+                    "primary-fixed": "#aef1c8",
+                    "primary-container": "#1b5e3f",
+                    "surface": "#f4faff",
+                    "tertiary-container": "#953200",
+                    "inverse-primary": "#93d5ae",
+                    "primary-fixed-dim": "#93d5ae"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "md": "20px",
+                    "xs": "4px",
+                    "lg": "32px",
+                    "sm": "12px",
+                    "xl": "48px",
+                    "gutter": "16px",
+                    "base": "8px",
+                    "container-margin": "20px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Be Vietnam Pro"],
+                    "body-lg": ["Be Vietnam Pro"],
+                    "body-md": ["Be Vietnam Pro"],
+                    "headline-md": ["Be Vietnam Pro"],
+                    "display-lg": ["Be Vietnam Pro"],
+                    "label-lg": ["Be Vietnam Pro"],
+                    "headline-lg-mobile": ["Be Vietnam Pro"]
+            },
+            "fontSize": {
+                    "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["22px", {"lineHeight": "30px", "fontWeight": "700"}],
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Be Vietnam Pro', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+        }
+        .viewfinder-corner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid white;
+            position: absolute;
+        }
+        .shutter-ring {
+            width: 72px;
+            height: 72px;
+            border: 4px solid white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s;
+        }
+        .shutter-ring:active { transform: scale(0.9); }
+        .shutter-inner {
+            width: 56px;
+            height: 56px;
+            background-color: white;
+            border-radius: 50%;
+        }
+        .scan-line {
+            height: 2px;
+            background: linear-gradient(to right, transparent, #aef1c8, transparent);
+            width: 100%;
+            position: absolute;
+            top: 0;
+            animation: scan 3s linear infinite;
+            box-shadow: 0 0 15px #aef1c8;
+        }
+        @keyframes scan {
+            0% { top: 10%; }
+            100% { top: 90%; }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col overflow-hidden">
+<!-- Top Navigation Bar -->
+<header class="w-full top-0 sticky z-50 border-b-[1.5px] border-outline-variant dark:border-outline bg-background dark:bg-on-background flex items-center px-container-margin h-14 w-full">
+<button class="mr-4 p-2 active:scale-95 duration-150 rounded-full hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed">arrow_back</span>
+</button>
+<h1 class="font-headline-md-mobile text-headline-md-mobile font-bold text-primary dark:text-primary-fixed">Quét Lá</h1>
+<div class="ml-auto">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed">help</span>
+</div>
+</header>
+<!-- Camera Viewport Container -->
+<main class="flex-1 relative bg-black flex flex-col items-center justify-center overflow-hidden">
+<!-- Live Camera Feed Simulation -->
+<div class="absolute inset-0 w-full h-full" data-alt="A macro close-up photograph of a vibrant green coffee leaf showing detailed vein structures and a few small brownish-orange rust spots. The lighting is bright, natural outdoor sunlight, typical of a lush coffee plantation in the Central Highlands of Vietnam. The overall aesthetic is professional, sharp, and rugged, focusing on the agricultural texture for AI analysis." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD9QhYH2ONBXPktq4SWkWo7ODCqle-E6h7iY875NCeAY5Dgq1wCEX95kkygrwYLp-LgijdlcG9-sKBSP2yHhidDy1TdyZyLHuqeL_RTnNnjmrF_88_fF7XRTaNm4fTLV6htCtV3BNFtXktJohUjZZqPH4XJIbISgKQSfUPn13_IemvYQKgoOqG7KJjZkglOZbWts0YcwpvsBgOlImIw_48iC4olNlBCmxnT5z6x6SwmpvQGAslIL0R4BQ')"></div>
+<!-- Instructions Overlay (Top) -->
+<div class="absolute top-8 left-1/2 -translate-x-1/2 w-[85%] max-w-md z-20">
+<div class="bg-black/40 backdrop-blur-md border border-white/20 rounded-xl py-3 px-4 text-center">
+<p class="font-body-md text-white font-medium">Chụp ảnh lá rõ nét, đủ ánh sáng</p>
+</div>
+</div>
+<!-- Current Crop Badge -->
+<div class="absolute top-24 left-container-margin z-20">
+<div class="flex items-center gap-2 bg-primary-container text-on-primary-container px-3 py-1.5 rounded-full border border-primary/20 shadow-lg">
+<span class="material-symbols-outlined text-[18px]">coffee</span>
+<span class="font-label-lg uppercase tracking-wider">Cà phê</span>
+</div>
+</div>
+<!-- Viewfinder Overlay -->
+<div class="relative w-[80vw] h-[80vw] max-w-[320px] max-h-[320px] z-10 border border-white/30 rounded-3xl">
+<!-- Animated Scan Line -->
+<div class="scan-line"></div>
+<!-- Corners -->
+<div class="viewfinder-corner top-0 left-0 border-r-0 border-b-0 rounded-tl-3xl"></div>
+<div class="viewfinder-corner top-0 right-0 border-l-0 border-b-0 rounded-tr-3xl"></div>
+<div class="viewfinder-corner bottom-0 left-0 border-r-0 border-t-0 rounded-bl-3xl"></div>
+<div class="viewfinder-corner bottom-0 right-0 border-l-0 border-t-0 rounded-br-3xl"></div>
+</div>
+<!-- Camera Controls (Bottom) -->
+<div class="absolute bottom-0 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-20 pb-10 px-container-margin flex flex-col items-center gap-8">
+<div class="flex items-center justify-between w-full max-w-sm">
+<!-- Gallery Button -->
+<button class="flex flex-col items-center gap-1 text-white active:scale-90 transition-transform">
+<div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center border border-white/20 backdrop-blur-sm">
+<span class="material-symbols-outlined">photo_library</span>
+</div>
+<span class="font-label-lg text-[11px]">Chọn từ thư viện</span>
+</button>
+<!-- Primary Shutter Button -->
+<button class="flex flex-col items-center gap-2">
+<div class="shutter-ring">
+<div class="shutter-inner"></div>
+</div>
+<span class="font-label-lg text-white tracking-widest mt-1">CHỤP ẢNH</span>
+</button>
+<!-- Flash Toggle -->
+<button class="flex flex-col items-center gap-1 text-white active:scale-90 transition-transform">
+<div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center border border-white/20 backdrop-blur-sm">
+<span class="material-symbols-outlined">flash_auto</span>
+</div>
+<span class="font-label-lg text-[11px]">Tự động</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Side Feedback/Status Bar (Micro-interaction) -->
+<div class="fixed inset-0 pointer-events-none bg-white opacity-0 z-[100]" id="capture-feedback"></div>
+<script>
+        // Simple micro-interaction for camera shutter
+        const shutterBtn = document.querySelector('.shutter-ring');
+        const feedback = document.getElementById('capture-feedback');
+
+        shutterBtn.addEventListener('click', () => {
+            // Flash effect
+            feedback.style.opacity = '1';
+            feedback.style.transition = 'none';
+            
+            setTimeout(() => {
+                feedback.style.transition = 'opacity 0.4s ease-out';
+                feedback.style.opacity = '0';
+            }, 50);
+
+            console.log("Analyzing Leaf...");
+        });
+
+        // Add some subtle camera movement simulation
+        document.addEventListener('mousemove', (e) => {
+            const viewport = document.querySelector('main > div[style*="background-image"]');
+            if(viewport) {
+                const moveX = (e.clientX - window.innerWidth / 2) / 100;
+                const moveY = (e.clientY - window.innerHeight / 2) / 100;
+                viewport.style.transform = `scale(1.1) translate(${moveX}px, ${moveY}px)`;
+            }
+        });
+    </script>
+</body></html>

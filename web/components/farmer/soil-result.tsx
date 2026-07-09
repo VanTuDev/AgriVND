@@ -1,17 +1,15 @@
 "use client";
 
-import { ArrowsClockwise, Lightbulb, Plant } from "@phosphor-icons/react";
-
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { MaterialIcon } from "@/components/ui/material-icon";
 import { TtsButton } from "@/components/farmer/tts-button";
 import type { SoilResult } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 function phLabel(ph: number): { text: string; className: string } {
-  if (ph < 5.5) return { text: "Chua", className: "text-destructive" };
+  if (ph < 5.5) return { text: "Chua", className: "text-error" };
   if (ph <= 7) return { text: "Tốt", className: "text-primary" };
-  return { text: "Kiềm", className: "text-accent" };
+  return { text: "Kiềm", className: "text-tertiary" };
 }
 
 function NutrientRow({
@@ -26,15 +24,15 @@ function NutrientRow({
   const percent = Math.min(100, Math.round((value / max) * 100));
   return (
     <div className="space-y-1">
-      <div className="flex justify-between text-sm">
-        <span>{name}</span>
-        <span className="font-bold">{value} mg/kg</span>
+      <div className="flex justify-between font-body-md text-body-md">
+        <span className="text-on-surface-variant">{name}</span>
+        <span className="font-bold text-on-surface">{value} mg/kg</span>
       </div>
-      <div className="h-3 w-full overflow-hidden rounded-full bg-muted">
+      <div className="h-3 w-full overflow-hidden rounded-full bg-surface-variant">
         <div
           className={cn(
             "h-full rounded-full",
-            percent < 40 ? "bg-accent" : "bg-primary"
+            percent < 40 ? "bg-tertiary" : "bg-primary"
           )}
           style={{ width: `${percent}%` }}
         />
@@ -55,55 +53,53 @@ export function SoilResultView({
 
   return (
     <div className="space-y-4">
-      <Card className="rounded-2xl text-center">
-        <CardHeader className="pb-0">
-          <CardTitle className="text-lg text-muted-foreground">
-            Độ pH của đất
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-1 pt-2">
-          <p className={cn("text-6xl font-bold", ph.className)}>{result.ph}</p>
-          <p className={cn("text-xl font-semibold", ph.className)}>
-            Đất {ph.text}
-          </p>
-        </CardContent>
-      </Card>
+      <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-md text-center shadow-sm">
+        <p className="font-body-md text-body-md text-on-surface-variant">Độ pH của đất</p>
+        <p className={cn("font-headline-lg text-headline-lg", ph.className)}>{result.ph}</p>
+        <p className={cn("font-headline-md-mobile text-headline-md-mobile", ph.className)}>
+          Đất {ph.text}
+        </p>
+      </div>
 
-      <Card className="rounded-2xl">
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Plant weight="duotone" className="size-5 text-primary" />
+      <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-md shadow-sm">
+        <div className="mb-sm flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-primary-fixed">
+            <MaterialIcon name="eco" className="text-primary" />
+          </div>
+          <h3 className="font-headline-md text-headline-md text-on-surface">
             Dinh dưỡng (NPK)
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+          </h3>
+        </div>
+        <div className="space-y-4">
           <NutrientRow name="Đạm (N)" value={result.nitrogen} max={100} />
           <NutrientRow name="Lân (P)" value={result.phosphorus} max={100} />
           <NutrientRow name="Kali (K)" value={result.potassium} max={150} />
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      <Card className="rounded-2xl border-primary/40">
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-lg text-primary">
-            <Lightbulb weight="duotone" className="size-5" />
+      <div className="rounded-xl border border-l-4 border-outline-variant border-l-primary bg-surface-container-lowest p-md shadow-sm">
+        <div className="mb-sm flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-surface-container">
+            <MaterialIcon name="lightbulb" className="text-primary" />
+          </div>
+          <h3 className="font-headline-md text-headline-md text-on-surface">
             Đề xuất cải tạo
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="text-base leading-relaxed">
+          </h3>
+        </div>
+        <p className="font-body-md text-body-md text-on-surface-variant">
           {result.recommendation}
-        </CardContent>
-      </Card>
+        </p>
+      </div>
 
       <TtsButton text={ttsText} />
 
       <Button
         variant="outline"
         size="lg"
-        className="h-14 w-full rounded-2xl text-lg"
+        className="h-14 w-full rounded-xl border-2 border-outline-variant text-body-lg"
         onClick={onRetest}
       >
-        <ArrowsClockwise weight="bold" className="mr-2 !size-5" /> Thử mẫu đất khác
+        <MaterialIcon name="refresh" className="mr-2" /> Thử mẫu đất khác
       </Button>
     </div>
   );

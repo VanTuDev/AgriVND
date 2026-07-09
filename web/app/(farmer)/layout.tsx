@@ -9,8 +9,8 @@ export default function FarmerLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="farmer-theme flex min-h-screen flex-col bg-background text-foreground">
-      <main className="flex-1 pb-28">{children}</main>
+    <div className="flex min-h-screen flex-col bg-background text-on-background">
+      <main className="flex-1 pb-24">{children}</main>
       <BottomNav />
     </div>
   );

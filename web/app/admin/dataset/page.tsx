@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CircleNotch, Database, DownloadSimple } from "@phosphor-icons/react";
 
 import { StatTile } from "@/components/admin/stat-tile";
+import { MaterialIcon } from "@/components/ui/material-icon";
 
 interface DatasetItem {
   id: string;
@@ -49,8 +49,8 @@ export default function AdminDatasetPage() {
 
   if (!data) {
     return (
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <CircleNotch className="size-5 animate-spin" /> Đang tải dataset…
+      <div className="flex items-center gap-2 text-on-surface-variant">
+        <MaterialIcon name="progress_activity" className="animate-spin text-[20px]" /> Đang tải dataset…
       </div>
     );
   }
@@ -58,28 +58,28 @@ export default function AdminDatasetPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="flex items-center gap-2 text-xl font-bold">
-          <Database weight="duotone" className="size-6 text-green-700" />
+        <h1 className="flex items-center gap-2 text-headline-lg text-on-surface">
+          <MaterialIcon name="dataset" filled className="text-primary text-[26px]" />
           Kho dữ liệu đã duyệt
         </h1>
         <button
           onClick={exportJson}
           disabled={data.total === 0}
-          className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+          className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary disabled:opacity-50"
         >
-          <DownloadSimple weight="bold" className="size-4" /> Xuất JSON
+          <MaterialIcon name="download" className="text-[18px]" /> Xuất JSON
         </button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile label="Tổng ảnh trong dataset" value={String(data.total)} />
+        <StatTile label="Tổng ảnh trong dataset" value={String(data.total)} accent="primary" icon="dataset" />
         {data.distribution.slice(0, 3).map((d) => (
-          <StatTile key={d.label} label={d.label} value={String(d.count)} />
+          <StatTile key={d.label} label={d.label} value={String(d.count)} accent="secondary" />
         ))}
       </div>
 
       {data.items.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-outline-variant p-8 text-center text-on-surface-variant">
           Chưa có ảnh nào được duyệt. Duyệt ảnh ở tab Tổng quan để đưa vào dataset.
         </p>
       ) : (
@@ -87,15 +87,15 @@ export default function AdminDatasetPage() {
           {data.items.map((item) => (
             <li
               key={item.id}
-              className="overflow-hidden rounded-lg border border-border bg-card"
+              className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={item.imageUrl}
                 alt={item.label ?? ""}
-                className="aspect-square w-full bg-muted object-cover"
+                className="aspect-square w-full bg-surface-container object-cover"
               />
-              <p className="truncate p-2 text-xs font-medium" title={item.label ?? ""}>
+              <p className="truncate p-2 text-xs font-medium text-on-surface" title={item.label ?? ""}>
                 {item.label}
               </p>
             </li>

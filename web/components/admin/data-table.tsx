@@ -11,12 +11,20 @@ export function DataTable({
   className?: string;
 }) {
   return (
-    <div className={cn("overflow-x-auto rounded-lg border border-border", className)}>
-      <table className="w-full text-sm">
-        <thead className="bg-muted/50 text-left">
+    <div
+      className={cn(
+        "overflow-x-auto rounded-lg border border-outline-variant bg-surface-container-lowest",
+        className
+      )}
+    >
+      <table className="w-full text-body-md text-on-surface">
+        <thead className="border-b border-outline-variant bg-surface-container-low text-left">
           <tr>
             {headers.map((h) => (
-              <th key={h} className="px-4 py-3 font-semibold">
+              <th
+                key={h}
+                className="px-4 py-3 text-label-lg uppercase text-on-surface-variant"
+              >
                 {h}
               </th>
             ))}
@@ -24,7 +32,7 @@ export function DataTable({
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className="border-t border-border">
+            <tr key={i} className="border-t border-outline-variant hover:bg-surface-container-low/50">
               {row.map((cell, j) => (
                 <td key={j} className="px-4 py-3">
                   {cell}

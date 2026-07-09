@@ -2,51 +2,43 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Database,
-  Leaf,
-  Package,
-  SquaresFour,
-  Truck,
-  UserSound,
-  UsersThree,
-} from "@phosphor-icons/react";
 
+import { MaterialIcon } from "@/components/ui/material-icon";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/admin/dashboard", label: "Tổng quan", icon: SquaresFour },
-  { href: "/admin/dataset", label: "Kho dữ liệu", icon: Database },
-  { href: "/admin/orders", label: "Đơn hàng", icon: Truck },
-  { href: "/admin/products", label: "Sản phẩm", icon: Package },
-  { href: "/admin/experts", label: "Chuyên gia", icon: UserSound },
-  { href: "/admin/users", label: "Người dùng", icon: UsersThree },
+  { href: "/admin/dashboard", label: "Tổng quan", icon: "dashboard" },
+  { href: "/admin/dataset", label: "Kho dữ liệu", icon: "dataset" },
+  { href: "/admin/orders", label: "Đơn hàng", icon: "local_shipping" },
+  { href: "/admin/products", label: "Sản phẩm", icon: "inventory_2" },
+  { href: "/admin/experts", label: "Chuyên gia", icon: "biotech" },
+  { href: "/admin/users", label: "Người dùng", icon: "group" },
 ];
 
 export function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex w-56 shrink-0 flex-col border-r border-border p-4">
-      <div className="mb-6 flex items-center gap-2 px-2 text-lg font-bold">
-        <Leaf weight="duotone" className="size-6 text-green-700" />
+    <aside className="flex w-64 shrink-0 flex-col border-r border-outline-variant bg-surface-container-lowest p-4">
+      <div className="mb-6 flex items-center gap-2 px-2 py-2 text-headline-md text-on-surface">
+        <MaterialIcon name="eco" filled className="text-primary text-[28px]" />
         AgriViet Admin
       </div>
       <nav className="flex flex-col gap-1">
-        {navItems.map(({ href, label, icon: Icon }) => {
+        {navItems.map(({ href, label, icon }) => {
           const active = pathname.startsWith(href);
           return (
             <Link
               key={href}
               href={href}
               className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium",
+                "flex items-center gap-3 rounded-md px-3 py-2.5 text-body-md font-medium transition-colors",
                 active
-                  ? "bg-secondary text-foreground"
-                  : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                  ? "bg-primary-container text-on-primary-container"
+                  : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
               )}
             >
-              <Icon weight={active ? "fill" : "regular"} className="size-5" />
+              <MaterialIcon name={icon} filled={active} className="text-[20px]" />
               {label}
             </Link>
           );

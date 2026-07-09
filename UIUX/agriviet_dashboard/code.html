@@ -1,0 +1,265 @@
+<!DOCTYPE html><html class="light" lang="vi"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+<title>AgriViet AI - Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "error-container": "#ffdad6",
+                    "on-tertiary-fixed-variant": "#802a00",
+                    "outline-variant": "#bfc9c0",
+                    "surface-container-low": "#e9f6fd",
+                    "secondary-fixed-dim": "#e4beb2",
+                    "on-secondary-fixed-variant": "#5b4137",
+                    "on-tertiary-fixed": "#380d00",
+                    "on-secondary": "#ffffff",
+                    "on-primary-fixed-variant": "#085134",
+                    "on-secondary-container": "#795c51",
+                    "on-error-container": "#93000a",
+                    "on-surface-variant": "#404942",
+                    "outline": "#707972",
+                    "on-tertiary": "#ffffff",
+                    "on-tertiary-container": "#ffb69c",
+                    "surface-container": "#e3f0f8",
+                    "secondary-fixed": "#ffdbce",
+                    "on-primary": "#ffffff",
+                    "surface-tint": "#296a4a",
+                    "on-primary-container": "#93d5ae",
+                    "surface-variant": "#d7e4ec",
+                    "secondary": "#75584d",
+                    "inverse-surface": "#263238",
+                    "surface-dim": "#cfdce4",
+                    "surface-container-high": "#ddeaf2",
+                    "secondary-container": "#fed7ca",
+                    "primary": "#00452a",
+                    "surface-container-highest": "#d7e4ec",
+                    "surface-bright": "#f4faff",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#002112",
+                    "on-background": "#111d23",
+                    "inverse-on-surface": "#e6f3fb",
+                    "background": "#f4faff",
+                    "tertiary-fixed-dim": "#ffb59a",
+                    "on-surface": "#111d23",
+                    "on-secondary-fixed": "#2b160f",
+                    "tertiary-fixed": "#ffdbcf",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary": "#6e2300",
+                    "on-error": "#ffffff",
+                    "primary-fixed": "#aef1c8",
+                    "primary-container": "#1b5e3f",
+                    "surface": "#f4faff",
+                    "tertiary-container": "#953200",
+                    "inverse-primary": "#93d5ae",
+                    "primary-fixed-dim": "#93d5ae"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "md": "20px",
+                    "xs": "4px",
+                    "lg": "32px",
+                    "sm": "12px",
+                    "xl": "48px",
+                    "gutter": "16px",
+                    "base": "8px",
+                    "container-margin": "20px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Be Vietnam Pro"],
+                    "body-lg": ["Be Vietnam Pro"],
+                    "body-md": ["Be Vietnam Pro"],
+                    "headline-md": ["Be Vietnam Pro"],
+                    "display-lg": ["Be Vietnam Pro"],
+                    "label-lg": ["Be Vietnam Pro"],
+                    "headline-lg-mobile": ["Be Vietnam Pro"]
+            },
+            "fontSize": {
+                    "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["22px", {"lineHeight": "30px", "fontWeight": "700"}],
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "headline-md-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Be Vietnam Pro', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-nav-icon { font-variation-settings: 'FILL' 1; }
+        .hero-gradient {
+            background: linear-gradient(180deg, rgba(27, 94, 63, 0.05) 0%, rgba(244, 250, 255, 0) 100%);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky z-50 bg-background flex items-center px-container-margin h-14 border-b-[1.5px] border-outline-variant">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[24px]">eco</span>
+<h1 class="font-headline-md-mobile text-headline-md-mobile font-bold text-primary">AgriViet AI</h1>
+</div>
+<div class="ml-auto flex items-center gap-4">
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined text-on-surface-variant">account_circle</span>
+</button>
+</div>
+</header>
+<main class="hero-gradient">
+<!-- Hero Section -->
+<section class="px-container-margin pt-8 pb-6">
+<div class="mb-8">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-primary mb-2">Chào buổi sáng, Bác Ba!</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Hôm nay vườn của bác thế nào rồi?</p>
+</div>
+<!-- Main High-Contrast Action Buttons -->
+<div class="grid grid-cols-1 gap-4 mb-8">
+<button class="flex items-center justify-between bg-primary text-on-primary p-6 rounded-xl shadow-lg active:scale-[0.98] transition-all duration-150 overflow-hidden relative group">
+<div class="z-10 text-left">
+<span class="font-label-lg text-label-lg text-primary-fixed opacity-90 block mb-1">AI CHẨN ĐOÁN</span>
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile uppercase tracking-tight">QUÉT LÁ NGAY</h3>
+</div>
+<span class="material-symbols-outlined text-[64px] opacity-20 absolute -right-2 -bottom-2 group-hover:scale-110 transition-transform">document_scanner</span>
+<span class="material-symbols-outlined text-[32px] z-10">arrow_forward_ios</span>
+</button>
+<button class="flex items-center justify-between bg-surface-container-lowest border-[2px] border-secondary text-secondary p-6 rounded-xl active:scale-[0.98] transition-all duration-150 relative overflow-hidden group">
+<div class="z-10 text-left">
+<span class="font-label-lg text-label-lg text-secondary opacity-80 block mb-1">KIỂM TRA DINH DƯỠNG</span>
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile">Kiểm tra đất</h3>
+</div>
+<span class="material-symbols-outlined text-[64px] opacity-10 absolute -right-2 -bottom-2 group-hover:scale-110 transition-transform">mood</span>
+<span class="material-symbols-outlined text-[32px] z-10">monitoring</span>
+</button>
+</div>
+<!-- Points/Status Banner -->
+<div class="bg-primary-container/30 border-[1.5px] border-primary-container p-4 rounded-xl flex items-center gap-4 mb-8">
+<div class="w-12 h-12 bg-primary-container rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">stars</span>
+</div>
+<div>
+<p class="font-body-md text-body-md text-primary font-bold">Quét lá miễn phí!</p>
+<p class="font-label-lg text-label-lg text-on-primary-fixed-variant">Tích điểm đổi quà khi tham gia chẩn đoán.</p>
+</div>
+</div>
+<!-- Quick Access Grid -->
+<div>
+<h4 class="font-headline-md-mobile text-headline-md-mobile text-on-surface mb-4">Tiện ích nông nghiệp</h4>
+<div class="grid grid-cols-3 gap-4">
+<button class="flex flex-col items-center gap-3 p-4 bg-white border-[1.5px] border-outline-variant rounded-xl hover:bg-surface-container-high transition-colors active:scale-95 duration-150">
+<div class="w-12 h-12 bg-tertiary-fixed flex items-center justify-center rounded-full">
+<span class="material-symbols-outlined text-tertiary">add_photo_alternate</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface-variant">Góp ảnh</span>
+</button>
+<button class="flex flex-col items-center gap-3 p-4 bg-white border-[1.5px] border-outline-variant rounded-xl hover:bg-surface-container-high transition-colors active:scale-95 duration-150">
+<div class="w-12 h-12 bg-secondary-fixed flex items-center justify-center rounded-full">
+<span class="material-symbols-outlined text-secondary">redeem</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface-variant">Đổi quà</span>
+</button>
+<button class="flex flex-col items-center gap-3 p-4 bg-white border-[1.5px] border-outline-variant rounded-xl hover:bg-surface-container-high transition-colors active:scale-95 duration-150">
+<div class="w-12 h-12 bg-primary-fixed flex items-center justify-center rounded-full">
+<span class="material-symbols-outlined text-primary">shopping_cart</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface-variant">Mua vật tư</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Weather/Ad Section -->
+<section class="px-container-margin pb-10">
+<div class="relative h-48 rounded-2xl overflow-hidden shadow-sm">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A cinematic, sun-drenched landscape of a lush Vietnamese coffee plantation at dawn. The morning mist clings to the vibrant green leaves of the trees, and the golden hour sunlight creates a warm, hopeful atmosphere. The visual style is high-definition photography with a focus on natural textures and the resilient beauty of sustainable agriculture." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCbGlKSdXo57xwmYjQMrGYq1dgujBZcNyTU0_ZXvxQMymO7XdV7w0vy8euiiWjMvu0CCzdurtd0rvADf8XdQR0SCimochmKcgh682ad_6j47VFVBv-5X0ovoUcHOmqo5LBoJ0-osA6auWoQRvXck85NN2cUrMFkOsdoouWViEwVMwT_HG7S2ApYIKIEgkEweUyIU96hPEPaQ0eO8jQzvQw60nIPCpHL4irj77bmdmGL8tlxL7BEAkqyhQ')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-6">
+<p class="text-white/80 font-label-lg text-label-lg mb-1">THỜI TIẾT HÔM NAY</p>
+<div class="flex items-center justify-between">
+<div>
+<h3 class="text-white font-headline-lg-mobile text-headline-lg-mobile">28°C • Nắng nhẹ</h3>
+<p class="text-white/70 font-body-md text-body-md">Thích hợp để bón phân và làm cỏ.</p>
+</div>
+<span class="material-symbols-outlined text-white text-[48px]">sunny</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-safe bg-surface-container-lowest border-t-[1.5px] border-outline-variant z-50 h-20">
+<!-- Home Active -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1 active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined active-nav-icon">home</span>
+<span class="font-label-lg text-label-lg mt-1">Trang chủ</span>
+</a>
+<!-- Scan Leaf -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 active:scale-90 transition-transform duration-200 hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">document_scanner</span>
+<span class="font-label-lg text-label-lg mt-1">Quét lá</span>
+</a>
+<!-- Soil -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 active:scale-90 transition-transform duration-200 hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">mood</span>
+<span class="font-label-lg text-label-lg mt-1">Đất</span>
+</a>
+<!-- History -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 active:scale-90 transition-transform duration-200 hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-lg text-label-lg mt-1">Lịch sử</span>
+</a>
+</nav>
+<script>
+        // Micro-interaction: Splash of ripple effect on main buttons
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('mousedown', function(e) {
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+                
+                const ripple = document.createElement('span');
+                ripple.style.width = ripple.style.height = `${size}px`;
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+                ripple.classList.add('absolute', 'bg-white/20', 'rounded-full', 'pointer-events-none', 'animate-ripple');
+                
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+    </script>
+<style>
+        @keyframes ripple {
+            from { transform: scale(0); opacity: 1; }
+            to { transform: scale(4); opacity: 0; }
+        }
+        .animate-ripple {
+            animation: ripple 0.6s linear;
+        }
+        /* Mobile Safe Area Padding */
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+    </style>
+
+
+</body></html>

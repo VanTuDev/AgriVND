@@ -38,7 +38,7 @@ export function ItemIcon({
   return (
     <span
       className={cn(
-        "flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary",
+        "flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-fixed text-primary",
         className
       )}
     >

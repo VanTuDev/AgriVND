@@ -40,18 +40,20 @@ export default function SoilPage() {
     }
   }
 
-  return (
-    <div className="mx-auto max-w-md px-4 pt-4">
-      {step === "photo" && (
-        <>
-          <PageHeader title="Phân tích đất" />
-          <PhotoCapture
-            hint="Đặt giấy thử pH lên Bảng màu chuẩn AgriViet rồi chụp thẳng từ trên xuống."
-            onConfirm={analyze}
-          />
-        </>
-      )}
+  if (step === "photo") {
+    return (
+      <div className="flex min-h-screen flex-col">
+        <PageHeader title="Phân tích đất" />
+        <PhotoCapture
+          hint="Đặt giấy thử pH lên Bảng màu chuẩn AgriViet rồi chụp thẳng từ trên xuống."
+          onConfirm={analyze}
+        />
+      </div>
+    );
+  }
 
+  return (
+    <div className="mx-auto max-w-xl px-container-margin py-base">
       {step === "analyzing" && <Analyzing message="Đang phân tích mẫu đất…" />}
 
       {step === "result" && result && (
@@ -63,12 +65,12 @@ export default function SoilPage() {
 
       {step === "error" && (
         <div className="space-y-4 pt-10 text-center">
-          <p className="text-xl font-semibold text-destructive">
+          <p className="font-headline-md-mobile text-headline-md-mobile text-error">
             {errorMessage}
           </p>
           <Button
             size="lg"
-            className="h-14 w-full rounded-2xl text-lg"
+            className="h-14 w-full rounded-xl text-body-lg"
             onClick={() => setStep("photo")}
           >
             Chụp lại

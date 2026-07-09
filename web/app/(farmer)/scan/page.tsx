@@ -70,8 +70,23 @@ export default function ScanPage() {
     setThumbnail(null);
   }
 
+  if (step === "photo") {
+    return (
+      <div className="flex min-h-screen flex-col">
+        <PageHeader
+          title="Chụp rõ chiếc lá bị bệnh"
+          onBack={() => setStep("crop")}
+        />
+        <PhotoCapture
+          hint="Đưa lá vào giữa khung hình, chụp nơi đủ sáng, cách lá khoảng 1 gang tay."
+          onConfirm={analyze}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="mx-auto max-w-md px-4 pt-4">
+    <div className="mx-auto max-w-xl px-container-margin py-base">
       {step === "crop" && (
         <>
           <PageHeader title="Cây của bác là cây gì?" />
@@ -81,20 +96,6 @@ export default function ScanPage() {
               setCrop(selected);
               setStep("photo");
             }}
-          />
-        </>
-      )}
-
-      {step === "photo" && (
-        <>
-          <PageHeader
-            title="Chụp rõ chiếc lá bị bệnh"
-            onBack={() => setStep("crop")}
-          />
-          <StepIndicator current={2} total={2} labels={STEP_LABELS} />
-          <PhotoCapture
-            hint="Đưa lá vào giữa khung hình, chụp nơi đủ sáng, cách lá khoảng 1 gang tay."
-            onConfirm={analyze}
           />
         </>
       )}
@@ -114,12 +115,12 @@ export default function ScanPage() {
 
       {step === "error" && (
         <div className="space-y-4 pt-10 text-center">
-          <p className="text-xl font-semibold text-destructive">
+          <p className="font-headline-md-mobile text-headline-md-mobile text-error">
             {errorMessage}
           </p>
           <Button
             size="lg"
-            className="h-14 w-full rounded-2xl text-lg"
+            className="h-14 w-full rounded-xl text-body-lg"
             onClick={() => setStep("photo")}
           >
             Chụp lại

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { CaretLeft } from "@phosphor-icons/react";
+import { MaterialIcon } from "@/components/ui/material-icon";
 
 // Header thống nhất cho các trang con: nút quay lại to + tiêu đề rõ.
 // Người lớn tuổi cần đường lui rõ ràng trên mọi màn hình.
@@ -15,15 +15,15 @@ export function PageHeader({
   const router = useRouter();
 
   return (
-    <header className="mb-4 flex items-center gap-2">
+    <header className="sticky top-0 z-40 flex h-14 w-full items-center border-b border-outline-variant bg-background px-container-margin">
       <button
         onClick={onBack ?? (() => router.back())}
         aria-label="Quay lại"
-        className="flex size-12 shrink-0 items-center justify-center rounded-full text-primary active:bg-secondary"
+        className="mr-4 flex size-12 shrink-0 items-center justify-center rounded-full text-primary transition-colors duration-150 hover:bg-surface-container active:scale-95"
       >
-        <CaretLeft weight="bold" className="size-7" />
+        <MaterialIcon name="arrow_back" className="text-[24px]" />
       </button>
-      <h1 className="flex-1 text-xl font-bold leading-tight text-primary">
+      <h1 className="font-headline-md-mobile text-headline-md-mobile flex-1 font-bold text-primary">
         {title}
       </h1>
     </header>
