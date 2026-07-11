@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,6 +10,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/admin/dashboard", label: "Tổng quan", icon: "dashboard" },
   { href: "/admin/dataset", label: "Kho dữ liệu", icon: "dataset" },
+  { href: "/admin/coffee-price", label: "Giá cà phê", icon: "payments" },
   { href: "/admin/orders", label: "Đơn hàng", icon: "local_shipping" },
   { href: "/admin/products", label: "Sản phẩm", icon: "inventory_2" },
   { href: "/admin/experts", label: "Chuyên gia", icon: "biotech" },
@@ -21,7 +23,7 @@ export function AdminSidebar() {
   return (
     <aside className="flex w-64 shrink-0 flex-col border-r border-outline-variant bg-surface-container-lowest p-4">
       <div className="mb-6 flex items-center gap-2 px-2 py-2 text-headline-md text-on-surface">
-        <MaterialIcon name="eco" filled className="text-primary text-[28px]" />
+        <Image src="/logo-circle.png" alt="" width={28} height={28} className="size-7" />
         AgriViet Admin
       </div>
       <nav className="flex flex-col gap-1">

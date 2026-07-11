@@ -12,10 +12,10 @@ export function ConfidenceBar({ value }: { value: number }) {
           {percent}%
         </span>
       </div>
-      <div className="h-3 w-full overflow-hidden rounded-full bg-surface-variant">
+      <div className="h-3 w-full overflow-hidden rounded-full bg-surface-variant shadow-[inset_0_1px_2px_rgba(17,29,35,0.12)]">
         <div
           className={cn(
-            "h-full rounded-full transition-all",
+            "h-full rounded-full transition-all duration-500 ease-out",
             percent >= 70 ? "bg-primary" : "bg-tertiary"
           )}
           style={{ width: `${percent}%` }}

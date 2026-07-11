@@ -1,7 +1,6 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  darkMode: ["class"],
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -10,38 +9,42 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
+        // Semantic tokens — flat hex, single source of truth (MD3 palette
+        // below). Previously these resolved via separate HSL CSS vars that
+        // drifted from the MD3 export; now bg-primary and bg-primary-container
+        // (etc.) always resolve to the same physical color.
+        border: "#bfc9c0",
+        input: "#bfc9c0",
+        ring: "#1b5e3f",
+        background: "#f4faff",
+        foreground: "#111d23",
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+          DEFAULT: "#1b5e3f",
+          foreground: "#ffffff",
         },
         secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
+          DEFAULT: "#795c51",
+          foreground: "#ffffff",
         },
         destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
+          DEFAULT: "#ba1a1a",
+          foreground: "#ffffff",
         },
         muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
+          DEFAULT: "#fed7ca",
+          foreground: "#404942",
         },
         accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
+          DEFAULT: "#953200",
+          foreground: "#ffffff",
         },
         popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
+          DEFAULT: "#ffffff",
+          foreground: "#111d23",
         },
         card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
+          DEFAULT: "#ffffff",
+          foreground: "#111d23",
         },
 
         "error-container": "#ffdad6",
@@ -96,17 +99,19 @@ const config: Config = {
         full: "9999px",
       },
       spacing: {
+        xxs: "2px",
         base: "8px",
         xs: "4px",
         sm: "12px",
         md: "20px",
         lg: "32px",
         xl: "48px",
+        "2xl": "64px",
         "container-margin": "20px",
         gutter: "16px",
       },
       fontFamily: {
-        sans: ["Be Vietnam Pro", "sans-serif"],
+        sans: ["var(--font-be-vietnam-pro)", "sans-serif"],
       },
       fontSize: {
         "display-lg": [
@@ -115,6 +120,7 @@ const config: Config = {
         ],
         "headline-lg": ["24px", { lineHeight: "32px", fontWeight: "600" }],
         "headline-md": ["19px", { lineHeight: "27px", fontWeight: "600" }],
+        "title-md": ["17px", { lineHeight: "24px", fontWeight: "600" }],
         "body-lg": ["17px", { lineHeight: "26px", fontWeight: "500" }],
         "body-md": ["15.5px", { lineHeight: "23px", fontWeight: "400" }],
         "label-lg": [
@@ -123,6 +129,18 @@ const config: Config = {
         ],
         "headline-lg-mobile": ["21px", { lineHeight: "28px", fontWeight: "600" }],
         "headline-md-mobile": ["18px", { lineHeight: "25px", fontWeight: "600" }],
+      },
+      // MD3-style elevation ramp — replaces ad hoc shadow-sm/shadow-lg so
+      // cards can express visual depth/hierarchy instead of sitting flat.
+      boxShadow: {
+        "elevation-1":
+          "0 1px 2px 0 rgba(17,29,35,0.08), 0 1px 3px 1px rgba(17,29,35,0.04)",
+        "elevation-2":
+          "0 1px 2px 0 rgba(17,29,35,0.10), 0 2px 6px 2px rgba(17,29,35,0.08)",
+        "elevation-3":
+          "0 4px 8px 3px rgba(17,29,35,0.10), 0 1px 3px rgba(17,29,35,0.14)",
+        "elevation-4":
+          "0 6px 12px 4px rgba(17,29,35,0.12), 0 2px 3px rgba(17,29,35,0.16)",
       },
       keyframes: {
         "accordion-down": {

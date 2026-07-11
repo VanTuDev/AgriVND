@@ -10,29 +10,44 @@
   .hero-gradient {
     background: linear-gradient(180deg, rgba(27, 94, 63, 0.05) 0%, rgba(244, 250, 255, 0) 100%);
   }
+
+  /* Bottom scrim for photo heroes — text stays readable over any image. */
+  .gradient-scrim-bottom {
+    background: linear-gradient(
+      to top,
+      rgba(17, 29, 35, 0.78) 0%,
+      rgba(17, 29, 35, 0.35) 45%,
+      rgba(17, 29, 35, 0) 100%
+    );
+  }
+
+  /* Subtle brand-tinted wash for hero/CTA cards — replaces flat white. */
+  .gradient-card-tint {
+    background: linear-gradient(
+      135deg,
+      rgba(27, 94, 63, 0.1) 0%,
+      rgba(27, 94, 63, 0) 55%
+    );
+  }
+
+  .gradient-accent-tint {
+    background: linear-gradient(
+      135deg,
+      rgba(149, 50, 0, 0.1) 0%,
+      rgba(149, 50, 0, 0) 55%
+    );
+  }
+
+  /* Fixed-delay stagger for card-grid entrance animation (paired with
+     tailwindcss-animate's animate-in/fade-in/slide-in-from-bottom-2). */
+  .stagger-1 { animation-delay: 40ms; }
+  .stagger-2 { animation-delay: 80ms; }
+  .stagger-3 { animation-delay: 120ms; }
+  .stagger-4 { animation-delay: 160ms; }
 }
 
 @layer base {
   :root {
-    --background: 205 100% 97.8%;
-    --foreground: 200 35% 10.2%;
-    --card: 0 0% 100%;
-    --card-foreground: 200 35% 10.2%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 200 35% 10.2%;
-    --primary: 156 100% 13.5%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 16 21% 38%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 15 96% 89.4%;
-    --muted-foreground: 200 10% 30%;
-    --accent: 20 100% 29.2%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 75.5% 41.6%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 126 8% 76.9%;
-    --input: 126 8% 76.9%;
-    --ring: 156 100% 13.5%;
     --radius: 0.5rem;
   }
 
@@ -40,11 +55,20 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
-    font-family: "Be Vietnam Pro", sans-serif;
+    @apply bg-background text-foreground font-sans;
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Material Symbols still powers the admin UI (components/ui/material-icon.tsx) —
+   farmer-facing pages have moved to @phosphor-icons/react (no font request). */
 .material-symbols-outlined {
   font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
 }

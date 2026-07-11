@@ -191,6 +191,21 @@ model OrderItem {
   @@map("order_items")
 }
 
+// ---------- Market Info ----------
+
+// Giá cà phê hằng ngày do admin nhập tay (không có API giá nội địa
+// miễn phí đáng tin cậy — xem quyết định trong phiên làm việc 2026-07-10).
+// Mỗi lần cập nhật là 1 dòng mới; giá hiện tại = dòng mới nhất theo createdAt.
+model CoffeePrice {
+  id        String   @id @default(cuid())
+  priceVnd  Int
+  setBy     String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("coffee_prices")
+}
+
 // ---------- Expert Booking ----------
 
 model Expert {

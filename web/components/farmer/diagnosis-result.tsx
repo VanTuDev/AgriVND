@@ -1,9 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import {
+  CheckCircle,
+  Eye,
+  Pill,
+  ShoppingCart,
+  ArrowClockwise,
+  Headset,
+} from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
-import { MaterialIcon } from "@/components/ui/material-icon";
 import { ConfidenceBar } from "@/components/farmer/confidence-bar";
 import { SeverityBadge } from "@/components/farmer/severity-badge";
 import { TtsButton } from "@/components/farmer/tts-button";
@@ -21,23 +28,23 @@ export function DiagnosisResultView({
   const ttsText = `Kết quả chẩn đoán: ${result.disease_name}. Triệu chứng: ${result.symptoms}. Cách điều trị: ${result.treatment}`;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
       {thumbnail && (
-        <section className="relative -mx-4 aspect-video w-[calc(100%+2rem)] overflow-hidden bg-surface-dim">
+        <section className="relative -mx-4 aspect-video w-[calc(100%+2rem)] overflow-hidden bg-surface-dim shadow-elevation-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={thumbnail}
             alt="Ảnh lá đã quét"
             className="size-full object-cover"
           />
-          <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/60 to-transparent p-container-margin">
-            <div className="mb-2 flex w-fit items-center gap-2 rounded-full bg-primary-container px-3 py-1 text-on-primary-container">
-              <MaterialIcon name="check_circle" filled className="text-[18px]" />
+          <div className="gradient-scrim-bottom absolute inset-0 flex flex-col justify-end p-container-margin">
+            <div className="mb-2 flex w-fit items-center gap-2 rounded-full bg-primary px-3 py-1 text-white shadow-elevation-1">
+              <CheckCircle weight="fill" className="size-[18px]" />
               <span className="font-label-lg text-label-lg uppercase tracking-wider">
                 Chẩn Đoán Hoàn Tất
               </span>
             </div>
-            <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-white">
+            <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.4)]">
               {result.disease_name}
             </h2>
             <div className="mt-1 flex items-center gap-3">
@@ -63,26 +70,24 @@ export function DiagnosisResultView({
 
       <TtsButton text={ttsText} />
 
-      <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-md shadow-sm">
+      <div className="animate-in fade-in slide-in-from-bottom-2 stagger-1 rounded-xl border border-outline-variant bg-surface-container-lowest p-md shadow-elevation-1">
         <div className="mb-sm flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-lg bg-surface-container">
-            <MaterialIcon name="visibility" className="text-tertiary" />
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-container">
+            <Eye weight="bold" className="size-5 text-tertiary" />
           </div>
-          <h3 className="font-headline-md text-headline-md text-on-surface">
-            Triệu chứng
-          </h3>
+          <h3 className="font-title-md text-title-md text-on-surface">Triệu chứng</h3>
         </div>
         <p className="font-body-md text-body-md text-on-surface-variant">
           {result.symptoms}
         </p>
       </div>
 
-      <div className="rounded-xl border border-l-4 border-outline-variant border-l-primary bg-surface-container-lowest p-md shadow-sm">
+      <div className="gradient-card-tint animate-in fade-in slide-in-from-bottom-2 stagger-2 rounded-xl border border-l-4 border-outline-variant border-l-primary bg-surface-container-lowest p-md shadow-elevation-2">
         <div className="mb-sm flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-lg bg-primary-fixed">
-            <MaterialIcon name="medication" className="text-primary" />
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary shadow-elevation-1">
+            <Pill weight="fill" className="size-5 text-white" />
           </div>
-          <h3 className="font-headline-md text-headline-md text-on-surface">
+          <h3 className="font-title-md text-title-md text-on-surface">
             Phác đồ điều trị
           </h3>
         </div>
@@ -95,7 +100,7 @@ export function DiagnosisResultView({
               {result.recommended_products.map((p) => (
                 <div
                   key={p.name}
-                  className="rounded-lg border border-primary-fixed-dim bg-surface-container-low p-sm"
+                  className="rounded-lg border border-primary-fixed-dim bg-surface-container-low p-sm shadow-elevation-1"
                 >
                   <span className="font-label-lg text-label-lg mb-1 block text-primary">
                     Thuốc đặc trị đề xuất
@@ -117,19 +122,19 @@ export function DiagnosisResultView({
         <Button
           asChild
           size="lg"
-          className="h-14 rounded-xl border-2 border-secondary bg-surface-container-lowest font-bold text-secondary hover:bg-surface-container"
+          className="h-14 rounded-xl border-2 border-secondary bg-surface-container-lowest font-bold text-secondary transition-transform active:scale-[0.97]"
         >
           <Link href="/experts">
-            <MaterialIcon name="support_agent" className="mr-2" /> Tư vấn
+            <Headset weight="fill" className="mr-2 size-5" /> Tư vấn
           </Link>
         </Button>
         <Button
           asChild
           size="lg"
-          className="h-14 rounded-xl bg-primary font-bold text-on-primary shadow-lg"
+          className="h-14 rounded-xl bg-primary font-bold text-white shadow-elevation-2 transition-transform active:scale-[0.97]"
         >
           <Link href="/shop">
-            <MaterialIcon name="shopping_cart" className="mr-2" /> Mua thuốc
+            <ShoppingCart weight="fill" className="mr-2 size-5" /> Mua thuốc
           </Link>
         </Button>
       </div>
@@ -137,10 +142,10 @@ export function DiagnosisResultView({
       <Button
         variant="outline"
         size="lg"
-        className="h-14 w-full rounded-xl border-2 border-outline-variant text-body-lg"
+        className="h-14 w-full rounded-xl border-2 border-outline-variant text-body-lg transition-transform active:scale-[0.98]"
         onClick={onRescan}
       >
-        <MaterialIcon name="refresh" className="mr-2" /> Quét lá khác
+        <ArrowClockwise weight="bold" className="mr-2 size-5" /> Quét lá khác
       </Button>
     </div>
   );

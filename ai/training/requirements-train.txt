@@ -1,0 +1,6 @@
+# Training-only extras on top of ai/requirements.txt (which already has
+# tensorflow-cpu, shared with serving). Run in a Python 3.11 env, e.g.:
+#   conda run -n agriviet-ai pip install -r ai/requirements.txt -r ai/training/requirements-train.txt
+kaggle>=1.6
+scikit-learn>=1.4
+matplotlib>=3.8

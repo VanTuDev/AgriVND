@@ -13,7 +13,15 @@ ai/.venv/
 ai/venv/
 ai/*.pyc
 ai/.pytest_cache/
-ai/models/*.tflite
+# Trained model (ai/models/*.tflite + labels.json) IS committed — small
+# (~2.5MB) and needed for a fresh clone to run coffee diagnosis without
+# retraining. Only the raw/split training images are excluded (huge,
+# regenerable via ai/training/prepare_data.py + train_coffee_classifier.py).
+ai/training/data_raw/
+ai/training/data/
+ai/training/results.txt
+ai/*.zip
+ai/training/*.zip
 
 # Env
 .env

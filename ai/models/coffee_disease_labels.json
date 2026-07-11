@@ -1,0 +1,15 @@
+{
+  "classes": [
+    "Cerscospora",
+    "Healthy",
+    "Leaf rust",
+    "Miner",
+    "Phoma"
+  ],
+  "input_size": [
+    128,
+    128
+  ],
+  "crop_type": "COFFEE",
+  "source_dataset": "JMuBEN (Kaggle: noamaanabdulazeem/jmuben-coffee-dataset)"
+}
