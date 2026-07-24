@@ -1,0 +1,294 @@
+================================================================================
+AgriVND — HUONG DAN SETUP MOI TRUONG DAY DU (Windows)
+Cap nhat: 2026-07-24 — dua tren qua trinh setup thuc te tren may nay.
+================================================================================
+
+TONG QUAN
+--------------------------------------------------------------------------------
+Monorepo 2 service, chay local, khong can Docker:
+  web/  Next.js 14 (App Router) + Prisma 6 + Tailwind 3           -> port 3000
+  ai/   Python FastAPI + TensorFlow/TFLite + Gemini Vision        -> port 8000
+
+Database + storage: Supabase (Postgres cloud) — khong can cai Postgres local.
+
+
+================================================================================
+0. YEU CAU MAY (da xac nhan hoat dong tren may nay)
+================================================================================
+- Windows 10/11
+- Git
+- Node.js 18+  (may nay: v24.14.0, npm 11.12.1)
+- Miniconda/Anaconda (may nay: conda 26.1.1, cai tai D:\LIBRARY\MINICONDA\Conda)
+- AI service BAT BUOC Python 3.11 — TensorFlow/TFLite chua co wheel cho
+  Python 3.13/3.14. Dung conda de co dung ban Python ma khong dung Python he thong.
+
+
+================================================================================
+1. CLONE + BIEN MOI TRUONG (.env)
+================================================================================
+git clone <repo-url> AgriVND
+cd AgriVND
+
+Hai file .env chua secret, KHONG nam trong git — copy tu mau roi tu dien:
+
+  Copy-Item web\.env.example web\.env
+  Copy-Item ai\.env.example ai\.env
+
+--- Dien vao web\.env ---
+NEXT_PUBLIC_SUPABASE_URL              Supabase Dashboard -> Project Settings -> API
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY  (cung cho o tren)
+SUPABASE_SECRET_KEY                   (cung cho o tren)
+SUPABASE_JWKS_URL                     https://<project-id>.supabase.co/auth/v1/.well-known/jwks.json
+DATABASE_URL / DIRECT_URL             Supabase Dashboard -> Project Settings -> Database
+                                       -> Connection string (ma hoa ky tu @ trong mat khau
+                                       thanh %40, vi du Abc@123 -> Abc%40123)
+NEXTAUTH_SECRET                       chuoi ngau nhien bat ky (vd: openssl rand -hex 32)
+NEXTAUTH_URL                          http://localhost:3000
+AI_SERVICE_URL                        http://localhost:8000
+
+--- Dien vao ai\.env ---
+GEMINI_API_KEY          mien phi tai https://aistudio.google.com/apikey
+GEMINI_MODEL            gemini-2.5-flash (mac dinh, khong can doi)
+ANTHROPIC_API_KEY        (tuy chon, de trong neu khong dung Claude Vision)
+LLM_FALLBACK_THRESHOLD   0.7 (mac dinh — confidence duoi nguong nay se
+                         chuyen sang hoi Gemini thay vi tin model cuc bo)
+REDIS_URL / MINIO_*      de nguyen gia tri mau — hien khong co code nao dung
+                         thuc, khong can chay Redis/MinIO that.
+
+LUU Y BAO MAT: khong bao gio commit web\.env / ai\.env vao git (da co trong
+.gitignore san). Khong dan secret vao chat/issue/log cong khai.
+
+
+================================================================================
+2. CAI DAT WEB (web/)
+================================================================================
+cd web
+npm install
+npx prisma generate
+
+KHONG chay "npx prisma migrate dev" tren may moi — schema da dong bo san voi
+Supabase. Neu can them bang/cot moi sau nay:
+  - Sua prisma/schema.prisma
+  - Chay: npx prisma db push   (an toan, khong xoa data)
+  - TUYET DOI KHONG chay "npx prisma migrate reset" — se xoa sach du lieu
+    Supabase that.
+
+Danh sach package chinh (xem day du trong web/package.json):
+  next@14.2.35, react@18, react-dom@18
+  @prisma/client@^6.19.3, prisma@^6.19.3
+  next-auth@^4.24.14
+  @supabase/ssr@^0.12.0, @supabase/supabase-js@^2.110.1
+  @radix-ui/react-dialog, @radix-ui/react-label, @radix-ui/react-slot
+  @phosphor-icons/react, class-variance-authority, clsx, tailwind-merge,
+  tailwindcss-animate
+  tailwindcss@^3.4.1, typescript@^5, eslint@^8
+
+
+================================================================================
+3. CAI DAT AI SERVICE (ai/) — Python 3.11 qua conda
+================================================================================
+Tao conda env rieng (khong dung Python he thong):
+
+  conda create -n agriviet-ai python=3.11 -y
+
+Cai dependencies (goi thang python.exe trong env, TRANH dung "conda run" -
+xem muc "Loi thuong gap" ben duoi):
+
+  D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\python.exe -m pip install -r ai\requirements.txt
+
+Danh sach package chinh trong ai/requirements.txt:
+  fastapi>=0.110              - web framework cho AI service
+  uvicorn[standard]>=0.29     - ASGI server chay FastAPI
+  python-multipart>=0.0.9     - parse multipart/form-data (upload anh)
+  pydantic-settings>=2.2      - doc config tu .env
+  pillow>=10.3                - xu ly anh (PIL)
+  numpy>=1.26                 - tinh toan mang so
+  opencv-python-headless>=4.9 - auto-crop la (ExG mask, morphology,
+                                distance transform) truoc khi resize vao model
+  httpx>=0.27                 - goi Gemini REST API
+  pytest>=8.0                 - chay test: python -m pytest tests -q
+  tensorflow-cpu>=2.16        - chay model TFLite (coffee_disease_v1.tflite).
+                                Can dung Python 3.11 (chua co wheel cho 3.13/3.14)
+
+
+================================================================================
+4. MODEL CHAN DOAN CA PHE (da commit san trong git)
+================================================================================
+ai/models/coffee_disease_v1.tflite  (~22.8MB, kien truc ResNet50, 5 lop benh)
+ai/models/coffee_disease_labels.json
+
+May moi clone ve la chay duoc ngay, khong can train lai.
+
+
+================================================================================
+5. CHAY HE THONG
+================================================================================
+Mo 2 cua so terminal (PowerShell):
+
+Terminal 1 - Web app:
+  cd D:\AgriVND\web
+  npm run dev
+
+Terminal 2 - AI service:
+  cd D:\AgriVND\ai
+  D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+Kiem tra:
+  Invoke-RestMethod http://localhost:8000/api/v1/health
+  Ky vong: tflite_loaded: true, llm_fallback_enabled: true
+
+  - Farmer app:        http://localhost:3000
+  - Admin dashboard:    http://localhost:3000/admin
+  - AI Swagger docs:    http://localhost:8000/docs
+  - Debug crop endpoint (khong qua Gemini fallback):
+      POST http://localhost:8000/api/v1/debug/coffee-crop  (form-data: image=<file>)
+
+Xem tren dien thoai (cung WiFi): http://<IP-may-tinh>:3000
+Neu khong vao duoc, mo PowerShell "Run as Administrator" 1 lan:
+  netsh advfirewall firewall add rule name="AgriViet Dev 3000" dir=in action=allow protocol=TCP localport=3000 profile=private
+  netsh advfirewall firewall add rule name="AgriViet Dev 8000" dir=in action=allow protocol=TCP localport=8000 profile=private
+
+
+================================================================================
+6. (TUY CHON) TRAIN LAI MODEL CHAN DOAN CA PHE
+================================================================================
+Khong can cho viec chay app binh thuong - chi lam neu muon train lai model.
+
+6.1 Cai dependencies training:
+  D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\python.exe -m pip install -r ai\training\requirements-train.txt
+
+  Them cac package:
+    kaggle>=1.6       - CLI tai dataset tu Kaggle
+    scikit-learn>=1.4 - classification_report, confusion_matrix
+    matplotlib>=3.8   - ve bieu do/anh minh hoa
+    ipykernel>=6.29   - chay notebook debug (ai/notebooks/*.ipynb)
+    notebook>=7.0
+
+  LUU Y: kaggle.exe cai vao thu muc Scripts cua conda env, KHONG tu dong co
+  trong PATH. Khi chay tu PowerShell, dung 1 trong 2 cach:
+    a) Goi truc tiep: D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\Scripts\kaggle.exe ...
+    b) Hoac them tam vao PATH cho phien lam viec hien tai:
+       $env:PATH = "D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\Scripts;" + $env:PATH
+
+6.2 Cau hinh Kaggle API token (bat buoc de tai dataset):
+  - Dang nhap https://www.kaggle.com -> Settings -> muc API -> Create New Token
+  - Tao thu muc va luu token dang PLAIN TEXT, ASCII THUAN, KHONG BOM, KHONG
+    xuong dong thua, vao: %USERPROFILE%\.kaggle\access_token
+
+    CANH BAO QUAN TRONG: PowerShell "Set-Content -Encoding utf8" MAC DINH
+    THEM BOM vao dau file, se lam Kaggle CLI doc token loi. Cach an toan
+    nhat la dung Git Bash / WSL:
+      mkdir -p ~/.kaggle
+      printf "%s" "KGAT_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" > ~/.kaggle/access_token
+
+    Neu bat buoc dung PowerShell, dung [System.IO.File]::WriteAllText de
+    khong sinh BOM:
+      [System.IO.File]::WriteAllText("$env:USERPROFILE\.kaggle\access_token", "KGAT_xxx...", [System.Text.Encoding]::ASCII)
+
+6.3 Chay pipeline train:
+  D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\python.exe ai\training\prepare_data.py
+  D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\python.exe ai\training\train_coffee_classifier.py
+
+  prepare_data.py: tai dataset Kaggle (sahilranmbail/combined-coffee-dataset),
+    tu dong do ten lop tu ten thu muc (khong hardcode), tu dong chia
+    train/val/test 80/10/10. Co gioi han MAX_IMAGES_PER_CLASS (mac dinh 1500)
+    de tranh train qua lau tren CPU - xoa/tang gioi han nay trong file neu
+    muon dung full dataset (canh bao: co the mat vai ngay tren CPU khong GPU).
+
+  train_coffee_classifier.py: kien truc ResNet50 (transfer learning tu
+    ImageNet), input 224x224, xuat ra ai/models/coffee_disease_v1.tflite +
+    coffee_disease_labels.json (ghi de file cu).
+
+  KIEM TRA QUAN TRONG SAU KHI TRAIN: neu dataset moi co ten lop benh KHAC 5
+  ten hien tai (Cerscospora, Healthy, Leaf rust, Miner, Phoma), app se TU
+  CHOI load model moi (an toan, tu dong roi ve dung Gemini-only) va bao loi
+  ro trong log - luc do phai them entry tuong ung vao
+  ai/app/services/disease_info.py (symptoms/treatment cho tung lop moi)
+  truoc khi model chay duoc.
+
+
+================================================================================
+7. CHAY NOTEBOOK DEBUG (ai/notebooks/leaf_crop_debug.ipynb)
+================================================================================
+Dang ky kernel Jupyter cho conda env (chi can lam 1 lan):
+  D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\python.exe -m ipykernel install --user --name agriviet-ai --display-name "Python (agriviet-ai)"
+
+Mo ai/notebooks/leaf_crop_debug.ipynb trong VS Code hoac Jupyter, chon kernel
+"Python (agriviet-ai)", doi bien IMAGE_PATH o cell thu 2 thanh duong dan anh
+that, roi Run All. Notebook goi truc tiep ham that trong
+app/services/inference.py (khong copy logic ra ngoai) de xem tung buoc
+auto-crop la: ExG mask -> morphology -> distance transform -> crop box ->
+ket qua model.
+
+
+================================================================================
+8. LOI THUONG GAP (da gap thuc te trong qua trinh setup/debug tren may nay)
+================================================================================
+
+8.1 "conda run -n agriviet-ai <cmd>" bi loi UnicodeEncodeError / khong
+    stream output real-time.
+    -> Goi thang python.exe: D:\...\envs\agriviet-ai\python.exe thay vi
+       "conda run -n agriviet-ai python ...".
+
+8.2 uvicorn --reload phat hien file doi ("WatchFiles detected changes...
+    Reloading...") nhung KHONG thuc su nap lai code moi (log van hien output
+    cu). Da gap nhieu lan trong qua trinh sua inference.py.
+    -> Dung tin tuong hoan toan vao --reload khi vua sua file quan trong.
+       Kill han process (taskkill /PID <pid> /F) roi chay lai lenh uvicorn
+       tu dau la cach chac chan nhat.
+
+8.3 Nhieu process python.exe cung lang nghe port 8000 cung luc (do restart
+    nhieu lan ma khong kill process cu / process bi orphan giua cac phien
+    lam viec).
+    -> Kiem tra truoc khi start: netstat -ano | findstr ":8000"
+       Kill tat ca PID lien quan truoc khi start lai, roi kiem tra lai
+       netstat de chac chan port da trong.
+
+8.4 AI service / web dev server tu dung giua cac phien lam viec (session
+    boundary) - day la hanh vi binh thuong cua moi truong nay, khong phai
+    loi code. Luon kiem tra health check truoc khi debug tiep:
+       Invoke-RestMethod http://localhost:8000/api/v1/health
+    Neu khong phan hoi -> chi can chay lai lenh o Muc 5.
+
+8.5 Neu may cu da co san dataset train cu (vd JMuBEN) con sot trong
+    ai/training/data_raw/, no se bi gop nham voi dataset moi khi
+    prepare_data.py tu dong do ten lop theo ten thu muc (vi du ca 2 dataset
+    deu co thu muc "Cerscospora"). Truoc khi doi sang dataset moi, don sach
+    hoac di chuyen du lieu cu ra khoi ai/training/data_raw/ truoc.
+
+8.6 File anh dinh kem trong chat/Claude Code KHONG the truy cap truc tiep
+    nhu file tren dia (khong co duong dan filesystem). Muon AI test 1 anh cu
+    the, phai luu anh do vao dia roi cung cap duong dan/upload qua Swagger
+    UI (http://localhost:8000/docs), khong the dan base64 dai qua chat va
+    mong doi giai ma chinh xac 100% (cac chuoi base64 rat dai de bi cat cut
+    khi di qua nhieu lop cong cu).
+
+
+================================================================================
+9. CAU TRUC THU MUC (tom tat)
+================================================================================
+AgriVND/
++-- web/                        Next.js
+|   +-- app/(farmer)/           PWA nong dan: scan, soil, history, rewards...
+|   +-- app/admin/              Dashboard admin
+|   +-- app/api/                API routes (diagnose proxy, NextAuth, admin actions)
+|   +-- prisma/schema.prisma    11 models (Postgres/Supabase)
+|   +-- components/ui/          Primitives kieu shadcn v3 (Tailwind 3)
++-- ai/
+|   +-- app/
+|   |   +-- routers/            health, diagnose, soil, filter, debug
+|   |   +-- services/           inference (TFLite + auto-crop), llm_vision
+|   |   |                        (Gemini), disease_info, spam_filter
+|   |   +-- models/             Pydantic schemas
+|   |   +-- core/                settings (.env)
+|   +-- models/                 coffee_disease_v1.tflite + labels.json (da commit)
+|   +-- notebooks/              leaf_crop_debug.ipynb (debug auto-crop)
+|   +-- training/                prepare_data.py, train_coffee_classifier.py
+|   |                            (data anh KHONG commit, xem .gitignore)
+|   +-- tests/                  test_api.py, test_inference.py (pytest)
++-- Run.md                      Lenh chay nhanh 2 service
++-- README.md                   Huong dan day du (tieng Viet)
+
+================================================================================
+HET FILE
+================================================================================

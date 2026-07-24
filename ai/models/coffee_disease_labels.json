@@ -7,9 +7,9 @@
     "Phoma"
   ],
   "input_size": [
-    128,
-    128
+    224,
+    224
   ],
   "crop_type": "COFFEE",
-  "source_dataset": "JMuBEN (Kaggle: noamaanabdulazeem/jmuben-coffee-dataset)"
+  "source_dataset": "Combined Coffee Dataset (Kaggle: sahilranmbail/combined-coffee-dataset)"
 }

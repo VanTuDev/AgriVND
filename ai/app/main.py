@@ -1,7 +1,14 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import diagnose, filter, health, soil
+from app.routers import debug, diagnose, filter, health, soil
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
 
 app = FastAPI(
     title="AgriViet AI Service",
@@ -22,3 +29,4 @@ app.include_router(health.router)
 app.include_router(diagnose.router)
 app.include_router(soil.router)
 app.include_router(filter.router)
+app.include_router(debug.router)

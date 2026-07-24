@@ -4,3 +4,7 @@
 kaggle>=1.6
 scikit-learn>=1.4
 matplotlib>=3.8
+
+# Chạy ai/notebooks/*.ipynb (debug auto-crop lá, xem app/services/inference.py)
+ipykernel>=6.29
+notebook>=7.0
