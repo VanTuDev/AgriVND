@@ -1,0 +1,14 @@
+# Vision LLM cho chẩn đoán thật — để trống thì dùng kết quả mock.
+GEMINI_API_KEY=AQ.Ab8RN6IWh102c9__yeVqYjerGnGBTXA8MXSTw4y6ncr9ihcF4w
+GEMINI_MODEL=gemini-2.5-flash
+
+# Claude Vision (tùy chọn thay Gemini) — leave empty to disable.
+ANTHROPIC_API_KEY=
+
+# Confidence threshold below which diagnosis escalates to LLM (Phase TFLite).
+LLM_FALLBACK_THRESHOLD=0.7
+
+REDIS_URL=redis://localhost:6379/0
+MINIO_ENDPOINT=localhost:9000
+MINIO_ACCESS_KEY=agriviet
+MINIO_SECRET_KEY=agriviet_dev_password

@@ -1,16 +1,24 @@
 import { CoffeeBean, TrendDown, TrendUp } from "@phosphor-icons/react/dist/ssr";
 
-import { prisma } from "@/lib/prisma";
+import { coffeePriceDataset } from "@/lib/coffee-price-data";
 import { timeAgo } from "@/lib/utils";
 
 export async function CoffeePriceCard() {
-  const [latest, previous] = await prisma.coffeePrice.findMany({
-    orderBy: { createdAt: "desc" },
-    take: 2,
-    select: { priceVnd: true, createdAt: true },
-  });
+  const latestPoint = coffeePriceDataset[0];
+  const previousPoint = coffeePriceDataset[1];
 
-  if (!latest) return null;
+  if (!latestPoint) return null;
+
+  const latest = {
+    priceVnd: latestPoint.priceVnd,
+    createdAt: new Date(`${latestPoint.date}T08:30:00Z`),
+  };
+  const previous = previousPoint
+    ? {
+        priceVnd: previousPoint.priceVnd,
+        createdAt: new Date(`${previousPoint.date}T08:30:00Z`),
+      }
+    : null;
 
   const delta = previous ? latest.priceVnd - previous.priceVnd : 0;
   const percent = previous ? Math.round((delta / previous.priceVnd) * 1000) / 10 : 0;

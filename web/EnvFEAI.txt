@@ -1,0 +1,17 @@
+# ====== Supabase (project: xhowgmuijxvpdmfnlkvi, region ap-southeast-1) ======
+NEXT_PUBLIC_SUPABASE_URL="https://xhowgmuijxvpdmfnlkvi.supabase.co"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="sb_publishable_OWIZgOX2WQ3nEs6Wjhr1DQ_N3dwFHgj"
+SUPABASE_SECRET_KEY="sb_secret_inNgizFGo-gKYj7ncwhfgw_rfXjV8li"
+SUPABASE_JWKS_URL="https://xhowgmuijxvpdmfnlkvi.supabase.co/auth/v1/.well-known/jwks.json"
+
+# Prisma: DATABASE_URL qua pooler (runtime), DIRECT_URL cổng 5432 (migrate).
+# Ký tự @ trong mật khẩu phải mã hóa thành %40.
+DATABASE_URL="postgresql://postgres.xhowgmuijxvpdmfnlkvi:Vantu16022003%40@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1"
+DIRECT_URL="postgresql://postgres.xhowgmuijxvpdmfnlkvi:Vantu16022003%40@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres"
+
+# ====== AI service ======
+AI_SERVICE_URL="http://localhost:8000"
+
+# ====== NextAuth ======
+NEXTAUTH_SECRET="dev-secret-change-me"
+NEXTAUTH_URL="http://localhost:3000"
