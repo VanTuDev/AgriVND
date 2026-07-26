@@ -1,6 +1,6 @@
 """Static Vietnamese disease content for the local coffee-leaf classifier.
 
-The TFLite model only outputs (label, confidence) — unlike Gemini
+The local PyTorch model only outputs (label, confidence) — unlike Gemini
 (services/llm_vision.py) it can't generate contextual free text. This module
 supplies the symptoms/treatment text for each of the 5 JMuBEN classes, so the
 fast local path can still return a full DiagnoseResponse.
@@ -30,7 +30,8 @@ class _Info:
 
 
 # Shared with llm_vision.py's is_healthy branch — one label for "no disease
-# found" regardless of which engine (TFLite or Gemini) produced the result.
+# found" regardless of which engine (local PyTorch model or Gemini) produced
+# the result.
 HEALTHY_DISEASE_NAME = "Lá khỏe — không phát hiện bệnh"
 
 _DISEASE_INFO: dict[str, _Info] = {

@@ -1,4 +1,4 @@
-# Python 3.11: newest version with full TFLite/OpenCV wheel coverage.
+# Python 3.11: newest version with full PyTorch/OpenCV wheel coverage.
 FROM python:3.11-slim
 
 WORKDIR /app

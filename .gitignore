@@ -13,14 +13,18 @@ ai/.venv/
 ai/venv/
 ai/*.pyc
 ai/.pytest_cache/
-# Trained model (ai/models/*.tflite + labels.json) IS committed — needed for
-# a fresh clone to run coffee diagnosis without retraining (~22.8MB, ResNet50).
-# Only the raw/split training images are excluded (huge, regenerable via
-# ai/training/prepare_data.py + train_coffee_classifier.py).
+# Trained model (ai/models/coffee_disease_v1.pt + labels.json) IS committed —
+# needed for a fresh clone to run coffee diagnosis without retraining. Raw
+# dataset images (kagglehub-cached, not copied into the repo), federated
+# round checkpoints, per-client logs, and generated result/plot files are
+# excluded — regenerable via train_centralized.py / train_federated.py.
 ai/training/data_raw/
 ai/training/data/
 ai/training/data_raw_jmuben_old_backup/
-ai/training/results.txt
+ai/training/artifacts/
+ai/training/client_logs/
+ai/training/results_centralized.txt
+ai/training/results_federated.txt
 ai/*.zip
 ai/training/*.zip
 

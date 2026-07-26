@@ -7,7 +7,7 @@ TONG QUAN
 --------------------------------------------------------------------------------
 Monorepo 2 service, chay local, khong can Docker:
   web/  Next.js 14 (App Router) + Prisma 6 + Tailwind 3           -> port 3000
-  ai/   Python FastAPI + TensorFlow/TFLite + Gemini Vision        -> port 8000
+  ai/   Python FastAPI + PyTorch + Gemini Vision                  -> port 8000
 
 Database + storage: Supabase (Postgres cloud) — khong can cai Postgres local.
 
@@ -19,8 +19,8 @@ Database + storage: Supabase (Postgres cloud) — khong can cai Postgres local.
 - Git
 - Node.js 18+  (may nay: v24.14.0, npm 11.12.1)
 - Miniconda/Anaconda (may nay: conda 26.1.1, cai tai D:\LIBRARY\MINICONDA\Conda)
-- AI service BAT BUOC Python 3.11 — TensorFlow/TFLite chua co wheel cho
-  Python 3.13/3.14. Dung conda de co dung ban Python ma khong dung Python he thong.
+- AI service BAT BUOC Python 3.11 (khop voi Dockerfile hien tai). Dung conda
+  de co dung ban Python ma khong dung Python he thong.
 
 
 ================================================================================
@@ -103,18 +103,26 @@ Danh sach package chinh trong ai/requirements.txt:
   pydantic-settings>=2.2      - doc config tu .env
   pillow>=10.3                - xu ly anh (PIL)
   numpy>=1.26                 - tinh toan mang so
-  opencv-python-headless>=4.9 - auto-crop la (ExG mask, morphology,
-                                distance transform) truoc khi resize vao model
+  opencv-python-headless>=4.9 - auto-crop la tang 2 (ExG mask, morphology,
+                                distance transform), fallback khi rembg
+                                khong san sang/khong tu tin
+  rembg>=2.0, onnxruntime>=1.20 - auto-crop la tang 1 (U2Net salient-object
+                                segmentation) - tim dung la dang la tieu diem
+                                anh du no khong xanh (la benh vang/nau) va du
+                                hau canh co nhieu la khac. Lan chay dau tien
+                                tai model u2net.onnx (~176MB) ve ~/.u2net/,
+                                can mang 1 lan, sau do dung cache.
   httpx>=0.27                 - goi Gemini REST API
   pytest>=8.0                 - chay test: python -m pytest tests -q
-  tensorflow-cpu>=2.16        - chay model TFLite (coffee_disease_v1.tflite).
-                                Can dung Python 3.11 (chua co wheel cho 3.13/3.14)
+  torch>=2.2, torchvision>=0.17 - chay model PyTorch (coffee_disease_v1.pt),
+                                CPU-only wheels, khong can GPU de serving.
 
 
 ================================================================================
 4. MODEL CHAN DOAN CA PHE (da commit san trong git)
 ================================================================================
-ai/models/coffee_disease_v1.tflite  (~22.8MB, kien truc ResNet50, 5 lop benh)
+ai/models/coffee_disease_v1.pt  (PyTorch state_dict, CNN nho train tu dau qua
+                                 federated learning, 5 lop benh)
 ai/models/coffee_disease_labels.json
 
 May moi clone ve la chay duoc ngay, khong can train lai.
@@ -135,7 +143,7 @@ Terminal 2 - AI service:
 
 Kiem tra:
   Invoke-RestMethod http://localhost:8000/api/v1/health
-  Ky vong: tflite_loaded: true, llm_fallback_enabled: true
+  Ky vong: model_loaded: true, llm_fallback_enabled: true
 
   - Farmer app:        http://localhost:3000
   - Admin dashboard:    http://localhost:3000/admin
@@ -158,46 +166,45 @@ Khong can cho viec chay app binh thuong - chi lam neu muon train lai model.
   D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\python.exe -m pip install -r ai\training\requirements-train.txt
 
   Them cac package:
-    kaggle>=1.6       - CLI tai dataset tu Kaggle
-    scikit-learn>=1.4 - classification_report, confusion_matrix
-    matplotlib>=3.8   - ve bieu do/anh minh hoa
-    ipykernel>=6.29   - chay notebook debug (ai/notebooks/*.ipynb)
+    kagglehub>=0.3           - tai dataset tu Kaggle (cache ~/.cache/kagglehub/)
+    datasets>=2.19           - HuggingFace datasets, doc anh kieu imagefolder
+    flwr[simulation]>=1.8    - Flower, mo phong federated learning
+    flwr-datasets[vision]>=0.3
+    scikit-learn>=1.4        - confusion_matrix
+    matplotlib>=3.8, seaborn>=0.13 - ve bieu do/anh minh hoa
+    pandas>=2.2, tqdm>=4.66
+    ipykernel>=6.29           - chay notebook debug (ai/notebooks/*.ipynb)
     notebook>=7.0
 
-  LUU Y: kaggle.exe cai vao thu muc Scripts cua conda env, KHONG tu dong co
-  trong PATH. Khi chay tu PowerShell, dung 1 trong 2 cach:
-    a) Goi truc tiep: D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\Scripts\kaggle.exe ...
-    b) Hoac them tam vao PATH cho phien lam viec hien tai:
-       $env:PATH = "D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\Scripts;" + $env:PATH
+  Dataset "sahilranmbail/combined-coffee-dataset" la dataset public tren
+  Kaggle - kagglehub tai duoc KHONG can Kaggle API token trong da so truong
+  hop. Neu kagglehub bao loi xin quyen truy cap, moi tao token nhu Kaggle CLI
+  truyen thong (Settings -> API -> Create New Token, luu vao
+  %USERPROFILE%\.kaggle\kaggle.json).
 
-6.2 Cau hinh Kaggle API token (bat buoc de tai dataset):
-  - Dang nhap https://www.kaggle.com -> Settings -> muc API -> Create New Token
-  - Tao thu muc va luu token dang PLAIN TEXT, ASCII THUAN, KHONG BOM, KHONG
-    xuong dong thua, vao: %USERPROFILE%\.kaggle\access_token
+6.2 Chay pipeline train (tu thu muc goc repo):
+  D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\python.exe ai\training\train_centralized.py
+  D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\python.exe ai\training\train_federated.py
+  D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\python.exe ai\training\evaluate_federated.py
+  D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\python.exe ai\training\export_production_model.py
 
-    CANH BAO QUAN TRONG: PowerShell "Set-Content -Encoding utf8" MAC DINH
-    THEM BOM vao dau file, se lam Kaggle CLI doc token loi. Cach an toan
-    nhat la dung Git Bash / WSL:
-      mkdir -p ~/.kaggle
-      printf "%s" "KGAT_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" > ~/.kaggle/access_token
+  train_centralized.py: baseline train tap trung (khong federated), CNN nho
+    train tu dau (khong transfer learning tu ImageNet), input 128x128, 5
+    epoch. Chi de so sanh - KHONG phai model dung cho production.
 
-    Neu bat buoc dung PowerShell, dung [System.IO.File]::WriteAllText de
-    khong sinh BOM:
-      [System.IO.File]::WriteAllText("$env:USERPROFILE\.kaggle\access_token", "KGAT_xxx...", [System.Text.Encoding]::ASCII)
+  train_federated.py: mo phong Flower/FedAvg, 10 client (du lieu chia
+    non-IID kieu Dirichlet), 5 vong x 20 epoch/vong/client. Day la pipeline
+    tao ra model production. Chay kha lau tren CPU (khong GPU CUDA) - vai
+    chuc phut den vai gio tuy may. Ghi checkpoint moi vong vao
+    ai/training/artifacts/federated_global_round{N}.pth.
 
-6.3 Chay pipeline train:
-  D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\python.exe ai\training\prepare_data.py
-  D:\LIBRARY\MINICONDA\Conda\envs\agriviet-ai\python.exe ai\training\train_coffee_classifier.py
+  evaluate_federated.py: load checkpoint vong cuoi cung, tinh confusion
+    matrix tren test set toan cuc + tung client, ghi
+    ai/training/results_federated.txt.
 
-  prepare_data.py: tai dataset Kaggle (sahilranmbail/combined-coffee-dataset),
-    tu dong do ten lop tu ten thu muc (khong hardcode), tu dong chia
-    train/val/test 80/10/10. Co gioi han MAX_IMAGES_PER_CLASS (mac dinh 1500)
-    de tranh train qua lau tren CPU - xoa/tang gioi han nay trong file neu
-    muon dung full dataset (canh bao: co the mat vai ngay tren CPU khong GPU).
-
-  train_coffee_classifier.py: kien truc ResNet50 (transfer learning tu
-    ImageNet), input 224x224, xuat ra ai/models/coffee_disease_v1.tflite +
-    coffee_disease_labels.json (ghi de file cu).
+  export_production_model.py: dong goi checkpoint vong cuoi thanh
+    ai/models/coffee_disease_v1.pt + coffee_disease_labels.json (ghi de file
+    cu) - day la file app/services/inference.py thuc su load luc serving.
 
   KIEM TRA QUAN TRONG SAU KHI TRAIN: neu dataset moi co ten lop benh KHAC 5
   ten hien tai (Cerscospora, Healthy, Leaf rust, Miner, Phoma), app se TU
@@ -216,9 +223,11 @@ Dang ky kernel Jupyter cho conda env (chi can lam 1 lan):
 Mo ai/notebooks/leaf_crop_debug.ipynb trong VS Code hoac Jupyter, chon kernel
 "Python (agriviet-ai)", doi bien IMAGE_PATH o cell thu 2 thanh duong dan anh
 that, roi Run All. Notebook goi truc tiep ham that trong
-app/services/inference.py (khong copy logic ra ngoai) de xem tung buoc
-auto-crop la: ExG mask -> morphology -> distance transform -> crop box ->
-ket qua model.
+app/services/inference.py (khong copy logic ra ngoai). Luu y: notebook nay
+minh hoa tang 2 (ExG mask -> morphology -> distance transform -> crop box),
+_crop_to_leaf() thuc te goi tang 1 (rembg/U2Net) truoc, chi roi ve ExG khi
+tang 1 khong san sang/khong tu tin - xem crop_method trong response cua
+POST /api/v1/debug/coffee-crop ("subject" hay "exg") de biet tang nao vua chay.
 
 
 ================================================================================
@@ -250,11 +259,10 @@ ket qua model.
        Invoke-RestMethod http://localhost:8000/api/v1/health
     Neu khong phan hoi -> chi can chay lai lenh o Muc 5.
 
-8.5 Neu may cu da co san dataset train cu (vd JMuBEN) con sot trong
-    ai/training/data_raw/, no se bi gop nham voi dataset moi khi
-    prepare_data.py tu dong do ten lop theo ten thu muc (vi du ca 2 dataset
-    deu co thu muc "Cerscospora"). Truoc khi doi sang dataset moi, don sach
-    hoac di chuyen du lieu cu ra khoi ai/training/data_raw/ truoc.
+8.5 Dataset train khong copy vao thu muc repo - kagglehub tu cache vao
+    ~/.cache/kagglehub/datasets/sahilranmbail/combined-coffee-dataset/ va tai
+    lai (tai xuong 1 lan, cac lan chay script sau tai su dung cache, khong
+    tai lai). Neu can xoa de tai lai tu dau, xoa thu muc cache do.
 
 8.6 File anh dinh kem trong chat/Claude Code KHONG the truy cap truc tiep
     nhu file tren dia (khong co duong dan filesystem). Muon AI test 1 anh cu
@@ -277,14 +285,16 @@ AgriVND/
 +-- ai/
 |   +-- app/
 |   |   +-- routers/            health, diagnose, soil, filter, debug
-|   |   +-- services/           inference (TFLite + auto-crop), llm_vision
+|   |   +-- services/           inference (PyTorch + auto-crop), llm_vision
 |   |   |                        (Gemini), disease_info, spam_filter
 |   |   +-- models/             Pydantic schemas
 |   |   +-- core/                settings (.env)
-|   +-- models/                 coffee_disease_v1.tflite + labels.json (da commit)
+|   +-- models/                 coffee_disease_v1.pt + labels.json (da commit)
 |   +-- notebooks/              leaf_crop_debug.ipynb (debug auto-crop)
-|   +-- training/                prepare_data.py, train_coffee_classifier.py
-|   |                            (data anh KHONG commit, xem .gitignore)
+|   +-- training/                coffee_dataset.py, train_centralized.py,
+|   |                            train_federated.py, evaluate_federated.py,
+|   |                            export_production_model.py, visualize.py,
+|   |                            predict_cli.py (data anh KHONG commit)
 |   +-- tests/                  test_api.py, test_inference.py (pytest)
 +-- Run.md                      Lenh chay nhanh 2 service
 +-- README.md                   Huong dan day du (tieng Viet)

@@ -1,5 +1,5 @@
 """Chẩn đoán bệnh + phân tích đất bằng Vision LLM (Gemini) — "Đường 1"
-trước khi có TFLite.
+trước khi có model cà phê cục bộ.
 
 Gửi ảnh + loại cây người dùng chọn; yêu cầu JSON có kiểm tra chéo:
 nếu ảnh không phải lá, hoặc là lá của cây KHÁC loại đã chọn → raise
@@ -122,7 +122,7 @@ async def verify_crop_scope(
     image_bytes: bytes, crop_type: CropType, mime_type: str = "image/jpeg"
 ) -> str | None:
     """Gọi Gemini với schema nhỏ (rẻ, nhanh hơn chẩn đoán đầy đủ) để xác nhận
-    ảnh đúng là lá của crop_type trước khi tin kết quả model TFLite cục bộ
+    ảnh đúng là lá của crop_type trước khi tin kết quả model PyTorch cục bộ
     (model chỉ có 5 lớp bệnh cà phê, không tự biết từ chối ảnh sai loại cây/
     không phải lá — luôn ép ảnh vào 1 trong 5 lớp với confidence giả tạo cao).
     Trả về thông báo lỗi nếu sai phạm vi, None nếu hợp lệ. Raise LlmUnavailable

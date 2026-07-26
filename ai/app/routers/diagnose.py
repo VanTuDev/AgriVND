@@ -6,7 +6,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from app.core.config import settings
 from app.models.schemas import CropType, DiagnoseResponse
 from app.services.disease_info import build_diagnose_response
-from app.services.inference import TFLITE_LOADED, predict_coffee
+from app.services.inference import MODEL_LOADED, predict_coffee
 from app.services.llm_vision import (
     LlmUnavailable,
     WrongImage,
@@ -36,19 +36,19 @@ async def diagnose(
     if not quality.is_valid:
         raise HTTPException(status_code=422, detail=quality.reason)
 
-    # Đường 2: model TFLite cục bộ cho cà phê, chạy trước LLM. Confidence
+    # Đường 2: model PyTorch cục bộ cho cà phê, chạy trước LLM. Confidence
     # thấp, model chưa có, hoặc lỗi suy luận bất ngờ → rơi xuống Gemini như
     # cũ (không mock, không crash request).
-    if crop_type == CropType.COFFEE and TFLITE_LOADED:
+    if crop_type == CropType.COFFEE and MODEL_LOADED:
         try:
-            # CPU-bound (TFLite invoke) — chạy ở thread riêng để không chặn
+            # CPU-bound (forward pass) — chạy ở thread riêng để không chặn
             # event loop, các request khác vẫn được xử lý song song.
             label, confidence = await asyncio.to_thread(predict_coffee, image_bytes)
         except Exception:
-            logger.exception("Coffee TFLite inference failed, falling back to LLM")
+            logger.exception("Coffee model inference failed, falling back to LLM")
         else:
             if confidence >= settings.llm_fallback_threshold:
-                # Model TFLite chỉ có 5 lớp bệnh cà phê — nó không tự biết từ
+                # Model cục bộ chỉ có 5 lớp bệnh cà phê — nó không tự biết từ
                 # chối ảnh sai loại cây (vd lá tiêu) hay không phải lá (vd bầu
                 # trời), luôn ép ảnh vào 1 lớp với confidence giả tạo cao. Xác
                 # nhận nhanh qua Gemini (schema nhỏ, rẻ) trước khi tin kết quả.
@@ -61,7 +61,7 @@ async def diagnose(
                         )
                     except LlmUnavailable as exc:
                         logger.warning(
-                            "Scope verification unavailable, trusting local TFLite result: %s",
+                            "Scope verification unavailable, trusting local model result: %s",
                             exc,
                         )
                     else:
@@ -69,7 +69,7 @@ async def diagnose(
                             raise HTTPException(status_code=422, detail=scope_error)
                 return build_diagnose_response(label, confidence)
             logger.info(
-                "Coffee TFLite confidence %.2f < threshold %.2f, falling back to LLM",
+                "Coffee model confidence %.2f < threshold %.2f, falling back to LLM",
                 confidence,
                 settings.llm_fallback_threshold,
             )

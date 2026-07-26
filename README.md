@@ -7,7 +7,7 @@ Monorepo gồm 2 service, chạy **local, không cần Docker**:
 | Thư mục | Stack | Vai trò |
 |---|---|---|
 | `web/` | Next.js 14 (App Router), Prisma 6, Tailwind 3, shadcn/ui (v3 style) | Farmer PWA + Admin dashboard + API routes |
-| `ai/` | Python FastAPI, TensorFlow/TFLite, Gemini Vision | Chẩn đoán bệnh cây (cà phê: model cục bộ; sầu riêng/lúa: Gemini), phân tích đất, lọc ảnh |
+| `ai/` | Python FastAPI, PyTorch, Gemini Vision | Chẩn đoán bệnh cây (cà phê: model cục bộ; sầu riêng/lúa: Gemini), phân tích đất, lọc ảnh |
 
 Database + storage: **Supabase** (Postgres cloud, đã kết nối sẵn — không cần cài Postgres local).
 
@@ -60,7 +60,7 @@ npx prisma generate
 
 ## 3. Cài đặt AI service (`ai/`)
 
-AI service **bắt buộc Python 3.11** — TensorFlow/TFLite (dùng để chạy model chẩn đoán cà phê cục bộ) chưa có wheel cho Python 3.13/3.14. Dùng conda để có đúng bản Python mà không ảnh hưởng Python hệ thống:
+AI service **bắt buộc Python 3.11** (khớp với Dockerfile hiện tại). Dùng conda để có đúng bản Python mà không ảnh hưởng Python hệ thống:
 
 ```powershell
 conda create -n agriviet-ai python=3.11 -y
@@ -74,7 +74,8 @@ Chỉ cần cài thêm `ai\training\requirements-train.txt` nếu bạn muốn *
 
 ## 4. Model chẩn đoán cà phê (đã có sẵn trong git)
 
-`ai/models/coffee_disease_v1.tflite` (~2.5MB, TFLite, train từ dataset JMuBEN/Kaggle) và
+`ai/models/coffee_disease_v1.pt` (PyTorch state_dict, model federated learning
+train từ dataset Combined Coffee Dataset/Kaggle) và
 `ai/models/coffee_disease_labels.json` **đã được commit vào git** — máy mới clone về là chạy được ngay, không cần train lại hay copy tay gì thêm.
 
 ## 5. Chạy hệ thống
@@ -85,7 +86,7 @@ Kiểm tra AI service chạy đúng:
 ```powershell
 Invoke-RestMethod http://localhost:8000/api/v1/health
 ```
-Kỳ vọng: `tflite_loaded: true` (model cà phê cục bộ đã load), `llm_fallback_enabled: true` (có Gemini key).
+Kỳ vọng: `model_loaded: true` (model cà phê cục bộ đã load), `llm_fallback_enabled: true` (có Gemini key).
 
 - Farmer app: http://localhost:3000
 - Admin dashboard: http://localhost:3000/admin
@@ -103,15 +104,19 @@ netsh advfirewall firewall add rule name="AgriViet Dev 8000" dir=in action=allow
 
 ## 6. Train lại model cà phê (tuỳ chọn — không cần cho việc chạy app)
 
-Dataset ảnh gốc (JMuBEN, ~58.5k ảnh, ~1.8GB) **không nằm trong git** (quá nặng). Nếu cần train lại trên máy mới:
+Model production dùng **federated learning** (Flower/FedAvg, 10 client mô
+phỏng, dữ liệu chia non-IID) trên một CNN nhỏ train từ đầu (không transfer
+learning). Dataset ảnh gốc (Combined Coffee Dataset/Kaggle, ~70k ảnh, ~3.6GB)
+**không nằm trong git** — tải qua `kagglehub` (cache tự động ở
+`~/.cache/kagglehub/`, không cần Kaggle API token cho dataset public này) khi
+chạy script lần đầu. Nếu cần train lại:
 
-1. Lấy thư mục dataset đã tải/chia sẵn từ máy cũ — zip 2 thư mục sau rồi copy tay qua (USB/ổ mạng, không qua git):
-   - `ai/training/data_raw/` (dataset gốc giải nén từ Kaggle)
-   - `ai/training/data/` (đã chia train/val/test — nếu có sẵn thì đỡ phải chạy lại bước chia)
-2. Giải nén vào đúng 2 đường dẫn trên ở máy mới.
-3. Cài thêm deps training: `conda run -n agriviet-ai pip install -r ai\training\requirements-train.txt`
-4. Nếu chưa có `ai/training/data_raw/`, có thể tự tải lại: `python ai\training\prepare_data.py` (cần Kaggle API token ở `~/.kaggle/access_token`, xem hướng dẫn trong file đó — **lưu ý file token phải là ASCII thuần, không BOM**, PowerShell `Set-Content -Encoding utf8` mặc định thêm BOM sẽ làm lỗi).
-5. Train: `python ai\training\train_coffee_classifier.py` — ghi đè `ai/models/coffee_disease_v1.tflite` + `coffee_disease_labels.json`.
+1. Cài thêm deps training: `conda run -n agriviet-ai pip install -r ai\training\requirements-train.txt`
+2. (Tuỳ chọn) Train baseline tập trung để so sánh: `python ai\training\train_centralized.py` — ghi `ai/training/artifacts/centralized_model.pth` + `ai/training/results_centralized.txt`.
+3. Train federated (model dùng cho production): `python ai\training\train_federated.py` — mô phỏng 10 client, FedAvg, 5 vòng x 20 epoch/vòng/client, ghi checkpoint mỗi vòng vào `ai/training/artifacts/federated_global_round{N}.pth`. **Chạy khá lâu trên máy không có GPU CUDA** (hàng chục phút tới vài giờ tuỳ CPU).
+4. Đánh giá: `python ai\training\evaluate_federated.py` — confusion matrix trên test set toàn cục + từng client, ghi `ai/training/results_federated.txt`.
+5. Xuất model production: `python ai\training\export_production_model.py` — lấy checkpoint vòng cuối, ghi đè `ai/models/coffee_disease_v1.pt` + `coffee_disease_labels.json`.
+6. (Tuỳ chọn) Biểu đồ: `python ai\training\visualize.py`.
 
 ## Cấu trúc thư mục
 
@@ -126,21 +131,23 @@ AgriVND/
 ├── ai/
 │   ├── app/
 │   │   ├── routers/            # health, diagnose, soil, filter
-│   │   ├── services/           # inference (TFLite cà phê), llm_vision (Gemini), disease_info, spam_filter
+│   │   ├── services/           # inference (PyTorch cà phê), llm_vision (Gemini), disease_info, spam_filter
 │   │   ├── models/             # Pydantic schemas
 │   │   └── core/               # settings
-│   ├── models/                 # coffee_disease_v1.tflite + labels.json (đã commit)
-│   └── training/                # prepare_data.py, train_coffee_classifier.py (dataset ảnh KHÔNG commit)
+│   ├── models/                 # coffee_disease_v1.pt + labels.json (đã commit)
+│   └── training/                # coffee_dataset.py, train_centralized.py, train_federated.py,
+│                                 # evaluate_federated.py, export_production_model.py, visualize.py,
+│                                 # predict_cli.py (dataset ảnh KHÔNG commit, tải qua kagglehub)
 └── Run.md                      # Lệnh chạy nhanh 2 service
 ```
 
 ## Trạng thái tính năng
 
-- ✅ Chẩn đoán cà phê: model TFLite cục bộ (train từ JMuBEN/Kaggle) chạy trước, rớt xuống Gemini Vision khi confidence thấp
+- ✅ Chẩn đoán cà phê: model PyTorch cục bộ (federated learning, train từ Combined Coffee Dataset/Kaggle) chạy trước, rớt xuống Gemini Vision khi confidence thấp
 - ✅ Chẩn đoán sầu riêng/lúa: Gemini Vision (chưa có model cục bộ riêng)
 - ✅ Phân tích đất qua ảnh que thử pH: Gemini Vision
 - ✅ Crowdsource ảnh bệnh: nông dân góp ảnh → admin duyệt → xuất dataset
 - ✅ Giá cà phê hằng ngày: admin nhập tay, hiển thị trang chủ (chưa có nguồn API giá tự động đáng tin cậy)
-- ⬜ Model TFLite cục bộ cho sầu riêng/lúa
+- ⬜ Model cục bộ cho sầu riêng/lúa
 - ⬜ Auth thật (hiện admin routes chưa có xác thực — có ghi chú TODO trong code)
 - ⬜ Thanh toán VNPAY, đặt lịch chuyên gia thật

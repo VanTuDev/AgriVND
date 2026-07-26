@@ -48,5 +48,5 @@ class SpamFilterResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: str
     version: str
-    tflite_loaded: bool
+    model_loaded: bool
     llm_fallback_enabled: bool
