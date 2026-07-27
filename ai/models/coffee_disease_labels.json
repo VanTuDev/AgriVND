@@ -13,5 +13,5 @@
   "crop_type": "COFFEE",
   "source_dataset": "Combined Coffee Dataset (Kaggle: sahilranmbail/combined-coffee-dataset)",
   "framework": "pytorch",
-  "source_checkpoint": "centralized_model.pth (TEMPORARY \u2014 federated retrain with stronger color augmentation was skipped; see conversation)"
+  "source_checkpoint": "federated_global_round5.pth"
 }
